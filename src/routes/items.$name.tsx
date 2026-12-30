@@ -22,7 +22,7 @@ import { getItem } from "#/lib/registry";
 
 // The demos with key symbols in them. Kept here: `head` is not split off the
 // main bundle, so what it imports lands on every page.
-const DRAWS_KEYS = ["button", "kbd", "live-keys"];
+const DRAWS_KEYS = ["button", "command-palette", "kbd", "live-keys"];
 
 export const Route = createFileRoute("/items/$name")({
   loader: async ({ params }) => {

@@ -55,11 +55,11 @@ UI text is in `src/content/en.ts`, a demo's in its own file. Item titles and des
 
 ## Credits
 
-`@phake/button`, `@phake/kbd`, `@phake/spinner`, `@phake/tabs` and the
-`@phake/phake-theme` tokens are based on [shadcn/ui](https://ui.shadcn.com) by
+`@phake/button`, `@phake/command-palette`, `@phake/kbd`, `@phake/spinner`,
+`@phake/tabs` and the `@phake/phake-theme` tokens are based on [shadcn/ui](https://ui.shadcn.com) by
 [shadcn](https://github.com/shadcn) (MIT). Thank you! The notice is in
-`public/licenses/shadcn-ui.txt`, and `button.tsx`, `kbd.tsx`, `spinner.tsx` and
-`tabs.tsx` keep its copyright line.
+`public/licenses/shadcn-ui.txt`, and `button.tsx`, `command-palette.tsx`,
+`kbd.tsx`, `spinner.tsx` and `tabs.tsx` keep its copyright line.
 
 The `snake`, `split` and `wave` variants of `@phake/spinner` are adapted from
 [loading.dev](https://loading.dev) by [Jakub Krehel](https://x.com/jakubkrehel)
@@ -70,6 +70,9 @@ keeps its copyright line.
 The way `@phake/frame` is divided into parts is inspired by
 [coss ui](https://coss.com/ui) by [coss](https://coss.com). No code was copied.
 Thank you!
+
+The floating bar and the submenus of `@phake/command-palette` are inspired by
+[Raycast](https://www.raycast.com). No code was copied. Thank you!
 
 The file-type icons on code blocks come from
 [`@pierre/trees`](https://github.com/pierrecomputer/pierre) (Apache-2.0); the

@@ -10,7 +10,13 @@ const show = (name: string) =>
 
 describe("ItemShowcase", () => {
   test("a hidden showcase has nothing to focus", () => {
-    for (const name of ["spinner", "kbd", "frame", "not-made-yet"]) {
+    for (const name of [
+      "spinner",
+      "kbd",
+      "frame",
+      "command-palette",
+      "not-made-yet",
+    ]) {
       const showcase = show(name);
       expect(showcase.getAttribute("aria-hidden")).toBe("true");
       expect(showcase.querySelector(focusable)).toBeNull();

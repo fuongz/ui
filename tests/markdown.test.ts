@@ -86,6 +86,20 @@ describe("Markdown of an item page", () => {
     );
   });
 
+  test("an idea credit can name the floating bar and submenus", () => {
+    const item = items.find((i) => i.name === "command-palette");
+    if (!item) throw new Error("no command-palette");
+    const lists = { usage: [], files: [] };
+    const markdown = joinMarkdown(
+      itemMarkdown(item, { ...lists, props: [] }),
+      lists,
+    );
+    expect(markdown).toContain(
+      "## Inspired by\n\nFloating bar and submenus inspired by [Raycast](https://www.raycast.com) by [Raycast Technologies](https://github.com/raycast). Thank you!\n",
+    );
+    expect(markdown).not.toContain("(MIT)");
+  });
+
   test("only live-keys carries the macOS note, after its text", () => {
     const lists = { usage: [], files: [] };
     const note = props["live-keys"]?.[0]?.note as string;

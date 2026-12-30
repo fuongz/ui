@@ -124,7 +124,10 @@ export const t = {
     credit: {
       title: "Inspired by",
       based: "Based on",
-      inspired: { parts: "The division into parts is inspired by" },
+      inspired: {
+        parts: "The division into parts is inspired by",
+        launcher: "Floating bar and submenus inspired by",
+      },
       adapted: (parts: string[]) =>
         `${new Intl.ListFormat("en-GB").format(parts)} ${parts.length > 1 ? "are" : "is"} adapted from`,
       by: "by",
@@ -148,6 +151,7 @@ export const t = {
       working: "Working…",
     },
     frame: { header: "Header", panel: "Panel" },
+    palette: { search: "Search", rows: ["Calendar", "Search emoji"] },
     tabs: {
       settings: "Settings",
       account: { name: "Account", body: "Your name and email." },
@@ -434,6 +438,239 @@ export const props: Record<string, ExportDoc[]> = {
           type: "boolean",
           default: "true",
           about: "Set false to change the theme with no circle.",
+        },
+      ],
+    },
+  ],
+  "command-palette": [
+    {
+      name: "Command",
+      about:
+        "Wraps the search field, list and bar. In a submenu, Esc or ← goes back.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "shouldFilter",
+          type: "boolean",
+          default: "true",
+          about:
+            "Set false to filter the rows yourself, for example on a server. Submenus still filter their own rows.",
+        },
+      ],
+    },
+    {
+      name: "CommandDialog",
+      about:
+        "Shows a Command in a dialog. Add your own ⌘K listener to open it.",
+      inherits:
+        "Takes all Base UI Dialog props, such as open and onOpenChange.",
+      props: [
+        {
+          name: "title",
+          type: "string",
+          default: '"Command Palette"',
+          about: "Name for screen readers.",
+        },
+        {
+          name: "description",
+          type: "string",
+          default: '"Search for a command to run…"',
+          about: "Description for screen readers.",
+        },
+        {
+          name: "closeLabel",
+          type: "string",
+          default: '"Close"',
+          about: "Label of the Close button, which is hidden until focused.",
+        },
+        {
+          name: "className",
+          type: "string",
+          about: "Classes for the dialog box.",
+        },
+        {
+          name: "children",
+          type: "ReactNode",
+          required: true,
+          about: "A Command.",
+        },
+      ],
+    },
+    {
+      name: "CommandInput",
+      about: "The search field. Submenus get a Back button.",
+      inherits: "Takes all <input> props except value, onChange and ref.",
+      props: [
+        {
+          name: "placeholder",
+          type: "string",
+          default: '"Type a command or search…"',
+          about: "Placeholder. Also the field’s name for screen readers.",
+        },
+        {
+          name: "actionsPlaceholder",
+          type: "string",
+          default: '"Search actions…"',
+          about: "Placeholder in a submenu.",
+        },
+        {
+          name: "backLabel",
+          type: "string",
+          default: '"Back"',
+          about: "Label of the Back button.",
+        },
+        {
+          name: "shortcut",
+          type: "string[]",
+          about:
+            "Keys to show, such as ['⌘', 'K']. Your app handles the key press. Hidden in submenus and on small screens.",
+        },
+        {
+          name: "onValueChange",
+          type: "(value: string) => void",
+          about: "Called as you type, but not in submenus.",
+        },
+      ],
+    },
+    {
+      name: "CommandList",
+      about: "The scrolling list of rows.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "label",
+          type: "string",
+          default: '"Results"',
+          about: "Name for screen readers. A submenu uses its row’s name.",
+        },
+        {
+          name: "actionsDescription",
+          type: "string",
+          default: '"Has actions: press the right arrow key"',
+          about: "Screen reader hint for rows with a submenu.",
+        },
+      ],
+    },
+    {
+      name: "CommandEmpty",
+      about: "Shows when nothing matches.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "CommandGroup",
+      about: "Rows under a heading. Hides when none of them match.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "heading",
+          type: "ReactNode",
+          about: "Group title.",
+        },
+      ],
+    },
+    {
+      name: "CommandItem",
+      about:
+        "One row. Start with an icon and a label, and end with a CommandHint or CommandShortcut.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "value",
+          type: "string",
+          about:
+            "Name used for search and passed to onSelect. Must be unique in its list. Without it, the row’s label is used.",
+        },
+        {
+          name: "keywords",
+          type: "string[]",
+          about: "Extra words that find this row.",
+        },
+        {
+          name: "verb",
+          type: "string",
+          default: '"Open"',
+          about: "What Enter does, shown in the bar.",
+        },
+        {
+          name: "disabled",
+          type: "boolean",
+          about: "Dims the row and makes it unselectable.",
+        },
+        {
+          name: "destructive",
+          type: "boolean",
+          about: "Shows the row in the destructive color.",
+        },
+        {
+          name: "actions",
+          type: "ReactNode",
+          about:
+            "Rows of this row’s submenu. Open it with →, a right click or the bar. Enter works too if there’s no onSelect.",
+        },
+        {
+          name: "crumb",
+          type: "ReactNode",
+          about:
+            "What the bar shows in this row’s submenu, such as an icon and a name. Without it, the value is shown.",
+        },
+        {
+          name: "onSelect",
+          type: "(value: string) => void",
+          about:
+            "Called on Enter or click. The dialog stays open until you close it.",
+        },
+      ],
+    },
+    {
+      name: "CommandItemText",
+      about: "Holds a label with a CommandDescription under it.",
+      inherits: "Takes all <span> props.",
+      props: [],
+    },
+    {
+      name: "CommandDescription",
+      about: "Small text under the label.",
+      inherits: "Takes all <span> props.",
+      props: [],
+    },
+    {
+      name: "CommandHint",
+      about: "Small text at the end of a row.",
+      inherits: "Takes all <span> props.",
+      props: [],
+    },
+    {
+      name: "CommandShortcut",
+      about:
+        "Shows a shortcut at the end of a row. Your app handles the key press.",
+      inherits: "Takes all KbdGroup props.",
+      props: [
+        {
+          name: "keys",
+          type: "string[]",
+          about:
+            "Keys to show, such as ['⌘', 'P']. For a single key, you can use children.",
+        },
+      ],
+    },
+    {
+      name: "CommandSeparator",
+      about: "A line between groups. Hides while searching.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "CommandBar",
+      about:
+        "Floats over the bottom of the list and shows what Enter does. Its children go on the left.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "actionsLabel",
+          type: "string",
+          default: '"Actions"',
+          about: "Label of the button that opens a submenu.",
         },
       ],
     },

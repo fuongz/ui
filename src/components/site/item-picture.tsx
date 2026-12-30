@@ -1,5 +1,7 @@
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import { cn } from "cn";
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
+import { Icon } from "#/components/site/icon";
 import { t } from "#/content/en";
 import { setMode, useMode } from "#/lib/theme";
 import { Button } from "#/registry/ui/button";
@@ -218,6 +220,40 @@ function Parts() {
   );
 }
 
+// A still palette: the field, the highlighted row and one below it.
+function Palette() {
+  return (
+    <div className="w-52 max-w-full overflow-hidden rounded-xl border bg-popover text-sm shadow-lg">
+      <div className="flex h-9 items-center gap-2 px-3.5 text-muted-foreground">
+        <Icon icon={Search01Icon} className="size-3.5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{t.demo.palette.search}</span>
+        <KbdGroup>
+          <Kbd data-key="" variant="flat">
+            ⌘
+          </Kbd>
+          <Kbd data-key="" variant="flat">
+            K
+          </Kbd>
+        </KbdGroup>
+      </div>
+      <div className="px-1.5 pb-1.5">
+        {t.demo.palette.rows.map((row, index) => (
+          <div
+            key={row}
+            className={cn(
+              "truncate rounded-md px-2 py-1.5",
+              index === 0 &&
+                "relative bg-foreground/8 before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground forced-colors:border",
+            )}
+          >
+            {row}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // For an item with no showcase yet: the header's step wedge, in blocks.
 const wedge = (
   <span className="flex">
@@ -242,6 +278,7 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   "theme-toggle": { content: <Theme /> },
   tabs: { content: <Settings /> },
   frame: { content: <Parts />, hidden: true },
+  "command-palette": { content: <Palette />, hidden: true },
 };
 
 // The radius is the card's, less its border and the margin here.

@@ -12,7 +12,7 @@ export type Credit = {
   license?: string;
   version?: string;
   // Only an idea came from it, no code: which idea.
-  inspired?: "parts";
+  inspired?: "parts" | "launcher";
   // The parts that came from it; all of the item started there when absent.
   adapted?: string[];
 };
