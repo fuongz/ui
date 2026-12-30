@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "./theme.generated.css";
+
+@custom-variant dark (&:is(.dark *));
+/* Inside a `.group` under a mouse; `row-lit` also while something in the group
+   has keyboard focus. */
+@custom-variant arrow-point {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group):hover *) {
+      @slot;
+    }
+  }
+}
+@custom-variant row-lit {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group):hover *) {
+      @slot;
+    }
+  }
+  &:is(:where(.group):has(:focus-visible) *) {
+    @slot;
+  }
+}
+
+/* Ioskeley Mono, a Latin subset with no ligatures. What it lacks, such as ⌘,
+   comes from the fallbacks. */
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/ioskeley-mono-latin-400.woff2") format("woff2");
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Ioskeley Mono", ui-monospace, monospace;
+}
+
+/* The header strip's steps arrive from above, once per document. */
+@keyframes strip-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* The footer's heart: two beats, then a rest. */
+@keyframes heartbeat {
+  0%,
+  28%,
+  60% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.25);
+  }
+  42% {
+    transform: scale(1.15);
+  }
+}
+
+/* Shiki gives each token both theme colors (scripts/highlight.ts). */
+@layer components {
+  .highlighted span {
+    color: var(--shiki-light);
+  }
+  .dark .highlighted span {
+    color: var(--shiki-dark);
+  }
+
+  .code {
+    /* The panel's color. Opaque on the line numbers, which code scrolls
+       under. */
+    --code-bg: var(--background);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 45%, var(--code-bg))
+      transparent;
+  }
+  .code-more {
+    /* Or the browser scrolls along with this row when the block opens. */
+    overflow-anchor: none;
+  }
+  /* Generated content with empty alt text: not selectable, not copied, not
+     read out. */
+  .code-numbered code {
+    counter-reset: line;
+  }
+  .code-numbered .line::before {
+    counter-increment: line;
+    content: counter(line) / "";
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    width: calc(var(--digits) * 1ch + 1.5rem);
+    padding-inline: 0.75rem;
+    text-align: right;
+    color: var(--muted-foreground);
+    background: var(--code-bg);
+    user-select: none;
+  }
+  /* The sticky column covers the block's focus ring on the left; redraw it. */
+  .code-numbered:focus-visible .line::before {
+    border-left: 2px solid var(--ring);
+    padding-left: calc(0.75rem - 2px);
+  }
+  /* The empty span after a final newline is not a line. */
+  .code-numbered .line:last-child:empty::before {
+    content: none;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-synthesis: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat utilities */
+      transition-duration: 0s !important;
+    }
+    /* Not the spinner: it swaps rotation for a slow pulse by itself. */
+    *:not(
+      [data-slot="spinner"],
+      [data-slot="spinner"] *,
+      [data-processing],
+      [data-processing] *
+    ),
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat utilities */
+      animation-duration: 0s !important;
+    }
+  }
+}
+
+/* A long block starts closed. The server sends it closed, so nothing moves when
+   the page comes alive, and every line is in the page, clipped: find in page can
+   scroll to one, and CodeBlock opens on that scroll. No layer: these beat the
+   block's utilities. */
+@media screen {
+  .code-closed {
+    overflow-y: hidden;
+    padding-bottom: 0;
+    /* Still scrolls sideways; the bar would cut the fade off from the button. */
+    scrollbar-width: none;
+  }
+  .code-closed code {
+    position: relative;
+    height: calc(var(--shown) * 1lh);
+  }
+  /* Inside the code, so above a horizontal scrollbar and as wide as the longest
+     line. Not opaque: a match on the last lines can still be read. */
+  .code-closed code::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 4lh;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--code-bg) 85%, transparent)
+    );
+    pointer-events: none;
+  }
+  /* The fade and the numbers cover the bottom of the focus ring; redraw it. */
+  .code-closed:focus-visible code::after {
+    border-bottom: 2px solid var(--ring);
+  }
+}
+/* Forced colors keep a gradient and would paint it over the reader's own
+   colors; more contrast asks for no faded text. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  .code-closed code::after {
+    content: none;
+  }
+}
+/* The button needs scripts, so without them everything shows. */
+@media (scripting: none) {
+  .code-closed {
+    padding-bottom: 0.375rem;
+    scrollbar-width: thin;
+  }
+  .code-closed code {
+    height: auto;
+  }
+  .code-closed code::after {
+    content: none;
+  }
+  .code-more {
+    display: none;
+  }
+}
+/* Changing between the home page and an item page, see lib/page-change.ts. All
+   of it is inside its own type, so the theme's transition gets none of it. */
+html:active-view-transition-type(page) {
+  [data-frame][data-morph] {
+    view-transition-name: item-frame;
+  }
+  [data-name][data-morph] {
+    view-transition-name: item-title;
+  }
+  [data-page-body] {
+    view-transition-name: page-body;
+  }
+}
+html:active-view-transition-type(page)::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html:active-view-transition-type(page)::view-transition-old(*),
+html:active-view-transition-type(page)::view-transition-new(*) {
+  animation-duration: 0.25s;
+}
+/* The pictures take no presses. The page under them may still get none until
+   the end: by the spec, what is captured, the root too, is not hit-tested. */
+html:active-view-transition-type(page)::view-transition {
+  pointer-events: none;
+}
+/* Over the body, which the new page draws after them; the name over both. */
+html:active-view-transition-type(page)::view-transition-group(item-frame) {
+  z-index: 1;
+}
+html:active-view-transition-type(page)::view-transition-group(item-title) {
+  z-index: 2;
+}
+/* The two demos differ: each keeps its proportions, fills the moving box and is
+   cropped by it. The box's corners go from one frame's radius to the other's:
+   the card's here, the Preview's where that is the new page. */
+html:active-view-transition-type(page)::view-transition-old(item-frame),
+html:active-view-transition-type(page)::view-transition-new(item-frame) {
+  height: 100%;
+  object-fit: cover;
+}
+html:active-view-transition-type(page)::view-transition-image-pair(item-frame) {
+  overflow: clip;
+  border-radius: calc(1rem - 0.375rem - 1px);
+  animation: frame-to-card 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html:active-view-transition-type(page):has(
+  section[data-morph]
+)::view-transition-image-pair(item-frame) {
+  border-radius: calc(var(--radius) * 1.6);
+  animation-name: frame-to-preview;
+}
+/* A name keeps its proportions too. */
+html:active-view-transition-type(page)::view-transition-old(item-title),
+html:active-view-transition-type(page)::view-transition-new(item-title) {
+  width: auto;
+  height: 100%;
+}
+/* An item page's body rises a little as it arrives. */
+html:active-view-transition-type(page)::view-transition-new(
+  page-body
+):only-child {
+  animation: page-body 0.35s 0.08s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+@keyframes frame-to-card {
+  from {
+    border-radius: calc(var(--radius) * 1.6);
+  }
+}
+@keyframes frame-to-preview {
+  from {
+    border-radius: calc(1rem - 0.375rem - 1px);
+  }
+}
+@keyframes page-body {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Without scripts both ways to install show. The theme layer: an important rule
+   there beats the important `[hidden]` one in base. */
+@layer theme {
+  @media (scripting: none) {
+    [data-install-panel][hidden] {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat preflight */
+      display: block !important;
+    }
+  }
+}
+/* Paper does not scroll. */
+@media print {
+  .code {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code code {
+    width: auto;
+  }
+}

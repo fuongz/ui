@@ -1,0 +1,51 @@
+[tools]
+bun = "1.5.0"
+node = "26.15.1"
+
+[tasks.registry]
+description = "Generate token CSS and /r/*.json payloads from registry.json"
+run = [
+  "rm -rf public/r",
+  "bun scripts/theme-css.ts",
+  "bun run shadcn build --output public/r",
+]
+
+[tasks.dev]
+description = "Run the dev server on port 3210"
+depends = ["registry"]
+run = "bun run vite dev"
+
+[tasks.build]
+description = "Static build into dist/client"
+depends = ["registry"]
+run = "bun run vite build"
+
+[tasks.preview]
+description = "Build, then serve it with wrangler on port 3210"
+depends = ["build"]
+run = "bun run wrangler dev --port 3210"
+
+[tasks.lint]
+description = "Import rules and Biome"
+run = ["bun scripts/check-imports.ts", "bun run biome check"]
+
+[tasks.format]
+description = "Format and apply safe fixes"
+run = "bun run biome check --write"
+
+[tasks.typecheck]
+description = "tsc (build first, it generates routeTree.gen.ts)"
+run = "bun run tsc --noEmit"
+
+[tasks.test]
+description = "Component tests; pass a name to run one component"
+depends = ["build"]
+run = "bun test"
+
+[tasks.gate]
+description = "build, lint, typecheck; stops at the first failure"
+run = ["mise run build", "mise run lint", "mise run typecheck"]
+
+[tasks.deploy]
+description = "Run the gate, then deploy to Cloudflare"
+run = ["mise run gate", "bun run wrangler deploy"]

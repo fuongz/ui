@@ -1,0 +1,52 @@
+{
+  "name": "phake-ui",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "mise run dev",
+    "build": "mise run build",
+    "preview": "mise run preview",
+    "lint": "mise run lint",
+    "format": "mise run format",
+    "typecheck": "mise run typecheck",
+    "gate": "mise run gate",
+    "test": "mise run test",
+    "deploy": "mise run deploy"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@fontsource-variable/inter": "6.0.1",
+    "@hugeicons/core-free-icons": "4.5.2",
+    "@hugeicons/react": "1.1.11",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@happy-dom/global-registrator": "21.0.4",
+    "@pierre/trees": "1.5.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/bun": "1.5.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "happy-dom": "21.0.4",
+    "oxc-parser": "0.165.1",
+    "shadcn": "4.24.1",
+    "shiki": "4.8.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}

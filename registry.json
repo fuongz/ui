@@ -1,0 +1,281 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "phake",
+  "homepage": "https://ui.phake.app",
+  "items": [
+    {
+      "name": "phake-theme",
+      "type": "registry:theme",
+      "title": "Phake Theme",
+      "description": "Neutral color tokens with light and dark modes.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.145 0 0)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.145 0 0)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.145 0 0)",
+          "primary": "oklch(0.205 0 0)",
+          "primary-foreground": "oklch(0.985 0 0)",
+          "secondary": "oklch(0.97 0 0)",
+          "secondary-foreground": "oklch(0.205 0 0)",
+          "muted": "oklch(0.97 0 0)",
+          "muted-foreground": "oklch(0.51 0 0)",
+          "accent": "oklch(0.97 0 0)",
+          "accent-foreground": "oklch(0.205 0 0)",
+          "destructive": "oklch(0.55 0.22 27)",
+          "border": "oklch(0.922 0 0)",
+          "input": "oklch(0.66 0 0)",
+          "ring": "oklch(0.556 0 0)",
+          "chart-1": "oklch(0.66 0 0)",
+          "chart-2": "oklch(0.56 0 0)",
+          "chart-3": "oklch(0.47 0 0)",
+          "chart-4": "oklch(0.38 0 0)",
+          "chart-5": "oklch(0.27 0 0)",
+          "sidebar": "oklch(0.985 0 0)",
+          "sidebar-foreground": "oklch(0.145 0 0)",
+          "sidebar-primary": "oklch(0.205 0 0)",
+          "sidebar-primary-foreground": "oklch(0.985 0 0)",
+          "sidebar-accent": "oklch(0.97 0 0)",
+          "sidebar-accent-foreground": "oklch(0.205 0 0)",
+          "sidebar-border": "oklch(0.922 0 0)",
+          "sidebar-ring": "oklch(0.556 0 0)",
+          "radius": "0.625rem"
+        },
+        "dark": {
+          "background": "oklch(0.145 0 0)",
+          "foreground": "oklch(0.985 0 0)",
+          "card": "oklch(0.205 0 0)",
+          "card-foreground": "oklch(0.985 0 0)",
+          "popover": "oklch(0.205 0 0)",
+          "popover-foreground": "oklch(0.985 0 0)",
+          "primary": "oklch(0.922 0 0)",
+          "primary-foreground": "oklch(0.205 0 0)",
+          "secondary": "oklch(0.269 0 0)",
+          "secondary-foreground": "oklch(0.985 0 0)",
+          "muted": "oklch(0.269 0 0)",
+          "muted-foreground": "oklch(0.72 0 0)",
+          "accent": "oklch(0.269 0 0)",
+          "accent-foreground": "oklch(0.985 0 0)",
+          "destructive": "oklch(0.704 0.191 22)",
+          "border": "oklch(1 0 0 / 12%)",
+          "input": "oklch(1 0 0 / 36%)",
+          "ring": "oklch(0.62 0 0)",
+          "chart-1": "oklch(0.89 0 0)",
+          "chart-2": "oklch(0.8 0 0)",
+          "chart-3": "oklch(0.71 0 0)",
+          "chart-4": "oklch(0.62 0 0)",
+          "chart-5": "oklch(0.53 0 0)",
+          "sidebar": "oklch(0.205 0 0)",
+          "sidebar-foreground": "oklch(0.985 0 0)",
+          "sidebar-primary": "oklch(0.922 0 0)",
+          "sidebar-primary-foreground": "oklch(0.205 0 0)",
+          "sidebar-accent": "oklch(0.269 0 0)",
+          "sidebar-accent-foreground": "oklch(0.985 0 0)",
+          "sidebar-border": "oklch(1 0 0 / 12%)",
+          "sidebar-ring": "oklch(0.62 0 0)"
+        }
+      },
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "The shadcn button as a keycap. It presses down and shows shortcuts.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
+      "registryDependencies": [
+        "https://ui.phake.app/r/spinner.json",
+        "https://ui.phake.app/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "The shadcn spinner, with snake, split and wave variants.",
+      "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes phake-spinner-snake": {
+          "0%": { "stroke-dasharray": "2 98", "stroke-dashoffset": "0" },
+          "50%": { "stroke-dasharray": "72 28", "stroke-dashoffset": "-27" },
+          "100%": { "stroke-dasharray": "2 98", "stroke-dashoffset": "-100" }
+        },
+        "@keyframes phake-spinner-split": {
+          "0%, 100%": { "translate": "0 0", "scale": "1" },
+          "40%, 60%": { "translate": "-7px 0", "scale": "0.65" }
+        },
+        "@keyframes phake-spinner-wave": {
+          "0%, 100%": { "clip-path": "inset(35% 0 round 9999px)" },
+          "50%": { "clip-path": "inset(0 round 9999px)" }
+        }
+      },
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          },
+          {
+            "name": "loading.dev",
+            "url": "https://loading.dev",
+            "repo": "https://github.com/jakubkrehel/loading",
+            "author": "Jakub Krehel",
+            "authorUrl": "https://x.com/jakubkrehel",
+            "license": "MIT",
+            "version": "0.6.2",
+            "adapted": ["Snake", "Split", "Wave"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "The shadcn keyboard key, raised on its own and flat inside a button.",
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "live-keys",
+      "type": "registry:ui",
+      "title": "Live Keys",
+      "description": "Holds each Kbd down while its key is pressed.",
+      "registryDependencies": ["https://ui.phake.app/r/kbd.json"],
+      "files": [
+        {
+          "path": "src/registry/ui/live-keys.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "title": "Theme Toggle",
+      "description": "A theme button. The new theme spreads from it in a circle.",
+      "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "cn"],
+      "registryDependencies": ["https://ui.phake.app/r/button.json"],
+      "files": [
+        {
+          "path": "src/registry/ui/theme-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "html:active-view-transition-type(theme)::view-transition-old(root), html:active-view-transition-type(theme)::view-transition-new(root)": {
+          "animation": "none",
+          "mix-blend-mode": "normal"
+        },
+        "html:active-view-transition-type(theme) *": {
+          "view-transition-name": "none !important"
+        },
+        "html:active-view-transition-type(theme) *:not([data-theme-icon]), html:active-view-transition-type(theme) *::before, html:active-view-transition-type(theme) *::after, html[data-theme-instant] *:not([data-theme-icon]), html[data-theme-instant] *::before, html[data-theme-instant] *::after": {
+          "transition": "none !important"
+        }
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "The shadcn tabs with a marker that slides to the chosen tab.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "frame",
+      "type": "registry:ui",
+      "title": "Frame",
+      "description": "A gray shell that holds panels, with a header and a footer.",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/frame.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "coss ui",
+            "url": "https://coss.com/ui",
+            "author": "coss",
+            "authorUrl": "https://coss.com",
+            "inspired": "parts"
+          }
+        ]
+      }
+    }
+  ]
+}
