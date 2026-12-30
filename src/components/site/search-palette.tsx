@@ -5,9 +5,10 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { Icon } from "#/components/site/icon";
 import { Notice } from "#/components/site/notice";
 import { t } from "#/content/en";
+import { fixes } from "#/content/fixes";
 import { REPOSITORY_URL } from "#/lib/github";
 import { useManager } from "#/lib/package-manager";
-import { addCommand, components } from "#/lib/registry";
+import { addCommand, components, getItem } from "#/lib/registry";
 import { MODES, setMode, useMode } from "#/lib/theme";
 import {
   Command,
@@ -45,6 +46,11 @@ type Said = {
 
 const text = t.search;
 
+const problems = Object.entries(fixes).flatMap(([name, list]) => {
+  const item = getItem(name)?.title ?? name;
+  return list.map((fix) => ({ ...fix, name, item }));
+});
+
 const write = async (command: string): Promise<Said> => {
   try {
     await navigator.clipboard.writeText(command);
@@ -79,6 +85,7 @@ export function SearchPalette({
   const manager = useManager();
   const mode = useMode();
   const [said, setSaid] = useState<Said>();
+  const [typed, setTyped] = useState("");
   const command = useRef<HTMLElement>(null);
   // Run once the palette is gone: a page change never pictures it.
   const next = useRef<{ run: () => void; leaves: boolean }>(null);
@@ -106,6 +113,7 @@ export function SearchPalette({
     if (open) {
       next.current = null;
       setSaid(undefined);
+      setTyped("");
     }
   }, [open]);
 
@@ -123,11 +131,19 @@ export function SearchPalette({
     onOpenChange(false);
   };
 
-  const go = (to: "/" | "/installation" | "/items/$name", name?: string) => {
-    const options = { to, params: name ? { name } : undefined };
+  const go = (
+    to: "/" | "/installation" | "/items/$name",
+    name?: string,
+    hash?: string,
+  ) => {
+    const options = { to, params: name ? { name } : undefined, hash };
     const leaves =
       router.buildLocation(options).pathname !== router.state.location.pathname;
-    close(() => void navigate(options), leaves);
+    close(async () => {
+      await navigate(options);
+      // The router says nothing when the hash is already there.
+      if (hash && !leaves) window.dispatchEvent(new Event("hashchange"));
+    }, leaves);
   };
 
   const closed = () => {
@@ -178,6 +194,7 @@ export function SearchPalette({
       >
         <Command ref={attach}>
           <CommandInput
+            onValueChange={setTyped}
             placeholder={text.placeholder}
             actionsPlaceholder={text.actionsPlaceholder}
             backLabel={text.back}
@@ -228,6 +245,25 @@ export function SearchPalette({
                 );
               })}
             </CommandGroup>
+            {/* Only once something is typed: unasked, they are in the way. */}
+            {typed.trim() && (
+              <CommandGroup heading={t.item.troubleshooting}>
+                {problems.map(({ id, name, item, title, about }) => (
+                  <CommandItem
+                    key={`${name} ${id}`}
+                    value={`${title} ${item}`}
+                    keywords={[name, about.replaceAll("`", "")]}
+                    verb={text.open}
+                    onSelect={() => go("/items/$name", name, id)}
+                  >
+                    <CommandItemText>
+                      {title}
+                      <CommandDescription>{item}</CommandDescription>
+                    </CommandItemText>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
             <CommandGroup heading={text.pages}>
               {pages.map((page) => (
                 <CommandItem

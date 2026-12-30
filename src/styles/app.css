@@ -114,6 +114,26 @@
   .code-numbered .line:last-child:empty::before {
     content: none;
   }
+  /* A removed line is marked by its minus sign, and by words a screen reader
+     says; the tint is extra. Neither is selected or copied. */
+  .code-diff .line:not(:last-child:empty)::before {
+    content: " ";
+    display: inline-block;
+    width: 2ch;
+    white-space: pre;
+    user-select: none;
+  }
+  .code-diff .line-removed {
+    display: block;
+    background: color-mix(in oklab, var(--destructive) 10%, transparent);
+    user-select: none;
+  }
+  .code-diff .line.line-removed::before {
+    content: "-";
+  }
+  .code-diff del {
+    text-decoration: none;
+  }
 }
 
 @layer base {
@@ -294,13 +314,19 @@ html:active-view-transition-type(page)::view-transition-new(
   }
 }
 
-/* Without scripts both ways to install show. The theme layer: an important rule
-   there beats the important `[hidden]` one in base. */
+/* Without scripts both ways to install show, and every fix. The theme layer: an
+   important rule there beats the important `[hidden]` one in base. */
 @layer theme {
   @media (scripting: none) {
-    [data-install-panel][hidden] {
+    [data-install-panel][hidden],
+    [data-fix-panel][hidden] {
       /* biome-ignore lint/complexity/noImportantStyles: must beat preflight */
       display: block !important;
+    }
+    /* The server sends a closed row's panel at no height. */
+    [data-fix-panel] {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat utilities */
+      height: auto !important;
     }
   }
 }

@@ -2,7 +2,7 @@
 // page already holds is left as a reference, so it is not sent twice.
 import { type ExportDoc, type PropDoc, t } from "../content/en.ts";
 import { creditSentence, shownCredits } from "./credits.ts";
-import type { Block, ItemBlocks } from "./highlighted.ts";
+import type { Block, ItemBlocks, ShownFix } from "./highlighted.ts";
 import {
   addCommand,
   homepage,
@@ -65,7 +65,9 @@ export function itemMarkdown(
     files,
     css,
     props,
-  }: Lists & Pick<ItemBlocks, "css"> & { props: ExportDoc[] },
+    fixes = [],
+  }: Lists &
+    Pick<ItemBlocks, "css"> & { props: ExportDoc[]; fixes?: ShownFix[] },
 ): MarkdownPart[] {
   const parts: MarkdownPart[] = [];
   const add = (text: string) => parts.push(text);
@@ -111,6 +113,16 @@ export function itemMarkdown(
   }
   if (props.length) {
     add(`## ${t.item.props}\n\n${props.map(exportDoc).join("")}`);
+  }
+  if (fixes.length) {
+    add(`## ${t.item.troubleshooting}\n\n`);
+    for (const { title, about, block: shown } of fixes) {
+      add(`### ${title}\n\n${about}\n\n`);
+      if (!shown) continue;
+      // Named for its fence: a diff is read as one.
+      const label = shown.diff ? "fix.diff" : shown.label;
+      add(`\`${shown.label}\`:\n\n${block(label, shown.diff ?? shown.code)}`);
+    }
   }
   add(`${t.item.payload}: ${homepage}/r/${item.name}.json\n`);
   add(`${t.item.ai.page}: ${homepage}/items/${item.name}\n`);

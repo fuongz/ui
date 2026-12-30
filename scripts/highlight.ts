@@ -15,12 +15,14 @@ import {
   hastToHtml,
 } from "shiki";
 import type { Plugin } from "vite";
-import { props } from "../src/content/en.ts";
+import { props, t } from "../src/content/en.ts";
+import { type Fix, fixes } from "../src/content/fixes.ts";
 import type {
   Block,
   Commands,
   InstallationBlocks,
   ItemBlocks,
+  ShownFix,
 } from "../src/lib/highlighted.ts";
 import { itemMarkdown } from "../src/lib/markdown.ts";
 import {
@@ -100,7 +102,12 @@ const readerPaths = (text: string) =>
     .replaceAll("src/registry/ui/", "components/ui/");
 
 // The language is the label's extension: "button.tsx", "CSS", "shell".
-export async function highlight(path: string, source: string): Promise<Block> {
+// `removed` are line numbers from 1, drawn as a diff's removed lines.
+export async function highlight(
+  path: string,
+  source: string,
+  removed?: Set<number>,
+): Promise<Block> {
   // Everything shown, copied or put into the Markdown comes from here.
   const label = readerPaths(path);
   const code = readerPaths(source);
@@ -113,6 +120,37 @@ export async function highlight(path: string, source: string): Promise<Block> {
     themes,
     colorReplacements,
     defaultColor: false,
+    transformers: removed && [
+      {
+        // Its line break goes inside, or a selection keeps an empty line.
+        code(node) {
+          for (const [index, child] of node.children.entries()) {
+            if (child.type !== "element") continue;
+            if (!String(child.properties.class).includes("line-removed"))
+              continue;
+            child.children.push(...node.children.splice(index + 1, 1));
+          }
+        },
+        line(node, line) {
+          if (!removed.has(line)) return;
+          this.addClassToHast(node, "line-removed");
+          node.children = [
+            {
+              type: "element",
+              tagName: "span",
+              properties: { class: "sr-only" },
+              children: [{ type: "text", value: `${t.item.removedLine} ` }],
+            },
+            {
+              type: "element",
+              tagName: "del",
+              properties: {},
+              children: node.children,
+            },
+          ];
+        },
+      },
+    ],
   });
   // Only what is inside <pre><code>: CodeBlock owns the frame.
   const [pre] = tree.children;
@@ -121,6 +159,32 @@ export async function highlight(path: string, source: string): Promise<Block> {
   const html = hastToHtml({ type: "root", children: inner.children });
   return { label, code, html, icon: fileIcon(label) };
 }
+
+const REMOVED = /\s*\/\/ \[!code --\]$/;
+
+// One file gives both: the diff that is shown, and the fixed code Copy takes.
+export async function fixBlock(name: string, file: string): Promise<Block> {
+  const source = await readFile(resolve(root, "fixes", name, file), "utf8");
+  const lines = source.trimEnd().split("\n");
+  const gone = lines.map((line) => REMOVED.test(line));
+  const clean = lines.map((line) => line.replace(REMOVED, ""));
+  const code = clean.filter((_, index) => !gone[index]).join("\n");
+  if (!gone.includes(true)) return highlight(file, code);
+  const block = await highlight(
+    file,
+    clean.join("\n"),
+    new Set(gone.flatMap((is, index) => (is ? [index + 1] : []))),
+  );
+  const diff = clean.map((line, i) => `${gone[i] ? "-" : " "}${line}`);
+  return { ...block, code: readerPaths(code), diff: diff.join("\n") };
+}
+
+const shownFixes = (name: string): Promise<ShownFix[]> =>
+  Promise.all(
+    (fixes[name] ?? []).map(async (fix: Fix) =>
+      fix.file ? { ...fix, block: await fixBlock(name, fix.file) } : fix,
+    ),
+  );
 
 const commands = async (command: (manager: Manager) => string) =>
   Object.fromEntries(
@@ -184,6 +248,7 @@ async function itemPage(item: RegistryItem): Promise<ItemBlocks> {
     usage: await usage(item),
     demo: await demo(item),
     props: props[item.name] ?? [],
+    fixes: await shownFixes(item.name),
   };
   return { ...blocks, markdown: itemMarkdown(item, blocks) };
 }
@@ -217,7 +282,7 @@ export function highlightedCode(): Plugin {
     // Dev: an edited source that is shown has to be highlighted again. (Edits to
     // registry.json restart the server, vite.config.ts imports it.)
     hotUpdate({ file }) {
-      const shown = [`${root}/usage/`, `${root}/src/demos/`];
+      const shown = [`${root}/usage/`, `${root}/fixes/`, `${root}/src/demos/`];
       if (
         !registryFiles.has(file) &&
         !shown.some((dir) => file.startsWith(dir))

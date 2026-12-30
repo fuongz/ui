@@ -43,6 +43,9 @@ The output is `dist/client`: HTML, `404.html` and `r/*.json`.
    more than one, head each in `examples` in `src/content/en.ts`.
 5. Run `bun run gate`, then look at the page.
 
+A Troubleshooting row can show code: `fixes/{name}/{file}.tsx`, named in
+`src/content/fixes.ts`. End a line to remove with `// [!code --]`.
+
 For an item with files, also describe its props in `props` in
 `src/content/en.ts`; `tests/props.test.ts` fails when they differ from the code.
 

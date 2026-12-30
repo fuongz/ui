@@ -60,6 +60,8 @@ export const t = {
   code: "code",
   copy: {
     action: "Copy",
+    // Beside a diff.
+    fixed: "Copy fixed",
     done: "Copied",
     failed: "Failed",
     command: "install command",
@@ -153,6 +155,9 @@ export const t = {
       none: "none",
       required: "Required",
     },
+    troubleshooting: "Troubleshooting",
+    // Said before a line of a diff.
+    removedLine: "Removed line:",
     onThisPage: "On this page",
     // Copy for AI: the page as Markdown.
     ai: {

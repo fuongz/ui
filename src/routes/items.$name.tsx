@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CommandBlock } from "#/components/site/command-block";
 import { useCopyForAI } from "#/components/site/copy-for-ai";
 import { CreditLine } from "#/components/site/credit-line";
+import { FixList } from "#/components/site/fix-list";
 import { InstallTabs } from "#/components/site/install-tabs";
 import { ItemNav } from "#/components/site/item-nav";
 import { ItemSection } from "#/components/site/item-section";
@@ -113,6 +114,11 @@ function ItemPage() {
       id: "props",
       title: t.item.props,
       content: <PropList docs={blocks.props} />,
+    },
+    blocks.fixes.length > 0 && {
+      id: "troubleshooting",
+      title: t.item.troubleshooting,
+      content: <FixList fixes={blocks.fixes} />,
     },
     credits.length > 0 && {
       id: "inspired",

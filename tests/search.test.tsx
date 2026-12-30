@@ -15,9 +15,11 @@ import {
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { FixList } from "#/components/site/fix-list";
 import { SiteSearch } from "#/components/site/search";
 import { SearchPalette } from "#/components/site/search-palette";
 import { t } from "#/content/en";
+import { fixes } from "#/content/fixes";
 import CommandPaletteDemo from "#/demos/command-palette";
 import { setManager } from "#/lib/package-manager";
 import { addCommand, components, MANAGERS } from "#/lib/registry";
@@ -187,6 +189,22 @@ describe("Site search", () => {
     expect(options(t.home.components)[0]).toStartWith("Tabs");
   });
 
+  test("finds fixes for what was typed while it loaded", async () => {
+    let arrive = () => {};
+    const load = () =>
+      new Promise<typeof SearchPalette>((done) => {
+        arrive = () => done(SearchPalette);
+      });
+    await page(<SiteSearch load={load} />);
+    await chord();
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "icon" },
+    });
+    await act(async () => arrive());
+    await settle();
+    expect(options(t.item.troubleshooting)).toHaveLength(2);
+  });
+
   test("fetches it once when idle, and opens without a stand-in", async () => {
     let loads = 0;
     const load = () => {
@@ -294,6 +312,66 @@ describe("Site search", () => {
     expect(router.state.location.pathname).toBe("/items/frame");
     expect(dialogs()).toHaveLength(0);
     expect(document.activeElement?.id).toBe("main");
+  });
+
+  const problems = fixes["theme-toggle"] ?? [];
+
+  test("finds a fix by its problem, its component or a word in it", async () => {
+    await page();
+    await chord();
+    const group = () =>
+      screen.queryByRole("group", { name: t.item.troubleshooting });
+    expect(group()).toBeNull();
+    for (const [words, ids] of [
+      ["disableTransitionOnChange", ["icon-does-not-turn"]],
+      ["next-themes", ["icon-does-not-turn"]],
+      ["data-theme-mode", ["system-icon-shows-first"]],
+      ["icon", ["icon-does-not-turn", "system-icon-shows-first"]],
+      ["theme toggle", problems.map(({ id }) => id)],
+    ] as const) {
+      await type(words);
+      expect(options(t.item.troubleshooting)).toEqual(
+        problems
+          .filter(({ id }) => (ids as readonly string[]).includes(id))
+          .map(({ title }) => `${title}Theme Toggle`),
+      );
+    }
+    await type("");
+    expect(group()).toBeNull();
+  });
+
+  test("a chosen fix opens its row, there or already on the page", async () => {
+    const router = await page(
+      <>
+        <SiteSearch />
+        <FixList fixes={problems} />
+      </>,
+    );
+    const row = document.getElementById(
+      "system-icon-shows-first",
+    ) as HTMLElement;
+    const button = row.querySelector("button") as HTMLButtonElement;
+    for (const already of [false, true]) {
+      if (button.getAttribute("aria-expanded") === "true")
+        await act(async () => void fireEvent.click(button));
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+      await chord();
+      await type("data-theme-mode");
+      await press("Enter");
+      await settle();
+      expect(router.state.location.pathname).toBe("/items/theme-toggle");
+      expect(router.state.location.hash).toBe(row.id);
+      // The test's router keeps its own URL; the page reads the window's.
+      if (!already) {
+        location.hash = row.id;
+        await act(
+          async () => void window.dispatchEvent(new Event("hashchange")),
+        );
+      }
+      expect(button.getAttribute("aria-expanded")).toBe("true");
+      expect(document.activeElement).toBe(button);
+    }
+    location.hash = "";
   });
 
   for (const manager of MANAGERS) {

@@ -3,6 +3,7 @@ import type { Block } from "#/lib/highlighted";
 import { fence, itemMarkdown, joinMarkdown } from "#/lib/markdown";
 import { items } from "#/lib/registry";
 import { props, t } from "../src/content/en";
+import { fixes } from "../src/content/fixes";
 
 const block = (label: string, code: string): Block => ({
   label,
@@ -139,6 +140,29 @@ describe("Markdown of an item page", () => {
       );
       if (item.name === "live-keys")
         expect(markdown).toContain(`don’t move.\n\n${note}\n\n`);
+    }
+  });
+
+  test("troubleshooting is there only for the items that have it", () => {
+    const lists = { usage: [], files: [] };
+    const heading = `## ${t.item.troubleshooting}\n\n`;
+    const names = items.map(({ name }) => name);
+    // Links to a row, on a page with these sections.
+    const ids = Object.values(fixes).flatMap((list) => list.map((f) => f.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const [name, list] of Object.entries(fixes)) {
+      expect(names).toContain(name);
+      for (const { about } of list) expect(about.split("`").length % 2).toBe(1);
+    }
+    for (const item of items) {
+      const list = fixes[item.name];
+      const markdown = joinMarkdown(
+        itemMarkdown(item, { ...lists, props: [], fixes: list }),
+        lists,
+      );
+      expect(markdown.includes(heading)).toBe(!!list);
+      for (const { title, about } of list ?? [])
+        expect(markdown).toContain(`### ${title}\n\n${about}\n\n`);
     }
   });
 

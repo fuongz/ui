@@ -16,5 +16,14 @@
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
-  "css": { "parser": { "tailwindDirectives": true } }
+  "css": { "parser": { "tailwindDirectives": true } },
+  // Shown to readers, who copy it: no lint directives in it.
+  "overrides": [
+    {
+      "includes": ["fixes/**"],
+      "linter": {
+        "rules": { "security": { "noDangerouslySetInnerHtml": "off" } }
+      }
+    }
+  ]
 }

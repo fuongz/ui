@@ -48,6 +48,8 @@ type CodeBlockProps = {
   block: Block;
   // Ends the buttons' names; the file name unless given.
   what?: string;
+  // Inside another panel: a thin border for a box, and no line numbers.
+  flat?: boolean;
 };
 
 // Keyed, so other code starts closed again and with a fresh Copy button.
@@ -58,36 +60,55 @@ export function CodeBlock(props: CodeBlockProps) {
 function Figure({
   block,
   what = block.label.slice(block.label.lastIndexOf("/") + 1),
+  flat,
 }: CodeBlockProps) {
-  const { label, code, icon } = block;
+  const { label, code, icon, diff } = block;
   const body = useRef<CodeHandle>(null);
+
+  const header = (
+    <>
+      <span className="flex min-w-0 flex-1 basis-32 items-center gap-1.5 font-mono text-xs text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="shrink-0 [&>svg]:block [&>svg]:size-3.5"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: from the icon package, at build
+          dangerouslySetInnerHTML={{ __html: icon }}
+        />
+        <span className="min-w-0 wrap-anywhere">
+          {/* A long path wraps after a slash first. */}
+          {label.split(/(?<=\/)/).map((part) => (
+            <Fragment key={part}>
+              {part}
+              <wbr />
+            </Fragment>
+          ))}
+        </span>
+      </span>
+      <CopyButton
+        text={code}
+        what={what}
+        // Beside a diff, say which of the two it takes.
+        labels={diff ? { ...t.copy, action: t.copy.fixed } : undefined}
+        onFail={() => body.current?.select()}
+      />
+    </>
+  );
+
+  if (flat)
+    return (
+      <figure className="scroll-mt-4 rounded-md border">
+        <figcaption className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-b py-1 ps-3 pe-1">
+          {header}
+        </figcaption>
+        <div className="pb-1.5">
+          <CodeBody ref={body} block={block} what={what} numbered={false} />
+        </div>
+      </figure>
+    );
 
   return (
     <Frame render={<figure />} className="scroll-mt-4">
-      <FrameHeader render={<figcaption />}>
-        <span className="flex min-w-0 flex-1 basis-32 items-center gap-1.5 font-mono text-xs text-muted-foreground">
-          <span
-            aria-hidden="true"
-            className="shrink-0 [&>svg]:block [&>svg]:size-3.5"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: from the icon package, at build
-            dangerouslySetInnerHTML={{ __html: icon }}
-          />
-          <span className="min-w-0 wrap-anywhere">
-            {/* A long path wraps after a slash first. */}
-            {label.split(/(?<=\/)/).map((part) => (
-              <Fragment key={part}>
-                {part}
-                <wbr />
-              </Fragment>
-            ))}
-          </span>
-        </span>
-        <CopyButton
-          text={code}
-          what={what}
-          onFail={() => body.current?.select()}
-        />
-      </FrameHeader>
+      <FrameHeader render={<figcaption />}>{header}</FrameHeader>
       {/* The space under the code keeps a scrollbar clear of the corners. */}
       <FramePanel className="p-0 pb-1.5">
         <CodeBody ref={body} block={block} what={what} />
@@ -103,12 +124,14 @@ export type CodeHandle = {
 
 // The code itself, for a panel with no padding in a `figure` or a `section`.
 export function CodeBody({
-  block: { label, code, html },
+  block: { label, code, html, diff },
   what,
   ref: handle,
+  numbered = true,
 }: {
   block: Block;
   what: string;
+  numbered?: boolean;
   ref?: Ref<CodeHandle>;
 }) {
   const [ref, overflows] = useOverflowsX();
@@ -166,7 +189,7 @@ export function CodeBody({
         id={id}
         {...scrollRegion}
         onScroll={reveal}
-        className={`code overflow-x-auto overscroll-x-contain ${closed ? "code-closed" : ""} rounded-t-[inherit] pt-3 pr-3 pb-1.5 font-mono text-xs leading-relaxed focus-visible:-outline-offset-2 sm:text-[0.8125rem] ${lines > 1 ? "code-numbered" : "pl-3"}`}
+        className={`code overflow-x-auto overscroll-x-contain ${closed ? "code-closed" : ""} rounded-t-[inherit] pt-3 pr-3 pb-1.5 font-mono text-xs leading-relaxed focus-visible:-outline-offset-2 sm:text-[0.8125rem] ${diff ? "code-diff" : ""} ${numbered && lines > 1 ? "code-numbered" : "pl-3"}`}
         style={
           {
             "--digits": String(lines).length,
