@@ -10,7 +10,7 @@ Requires [mise](https://mise.jdx.dev).
 mise trust && mise install
 bun install
 bun run dev       # http://localhost:3210
-bun run gate      # build, lint, typecheck
+bun run gate      # build, class check, lint, typecheck
 bun run preview   # build, then serve with wrangler dev on port 3210
 bun run format
 bun run test      # builds first; `bun run test kbd` runs one component

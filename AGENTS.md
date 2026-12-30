@@ -11,17 +11,16 @@ Run `bun run gate` before reporting done.
 | Strict TypeScript                                         | `bun run typecheck` (after `build`) |
 | `registry.json` is valid and `phake-theme` has `cssVars`  | `bun run build`                     |
 | Every item page prerenders                                | `bun run build`                     |
+| Every class in `src/` has CSS in the build                | `bun run gate` (after `build`)      |
 
 Portable means: packages, files of the same item, or `@/registry/`,
 `@/components/ui/`, `@/hooks/`, `@/lib/utils`. See `scripts/check-imports.ts`.
 
 # Adding or changing a component
 
-In this order, for every item in `src/registry/`:
+For every item in `src/registry/`, follow the `add-component` skill,
+`.agents/skills/add-component/SKILL.md`: brief, survey and API, code, wiring,
+gate, the owner's look, one `better-interface` review, commit.
 
-1. **Survey, then build.** Look at the current shadcn version and how others
-   solve it. Start from the shadcn source and keep its API.
-2. **Run the gate.** No browser tests: do not write or run tests that drive
-   Chrome. Say what changed and where to look; the owner checks it on localhost.
-3. **Review with the `better-*` skills** (start with `better-interface`), fix
-   what they find, then repeat step 2.
+No browser tests: do not write or run tests that drive Chrome. Say what changed
+and where to look; the owner checks it on localhost.

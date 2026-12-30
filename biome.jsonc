@@ -7,6 +7,8 @@
       "!**/dist",
       "!**/.tanstack",
       "!**/.wrangler",
+      "!.agents",
+      "!.claude",
       "!public/r",
       "!src/routeTree.gen.ts",
       "!src/styles/theme.generated.css",
