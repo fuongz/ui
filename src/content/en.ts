@@ -16,6 +16,32 @@ export const t = {
     starred: (count: number, shown: string) =>
       `GitHub, ${shown} ${plural.select(count) === "one" ? "star" : "stars"}`,
   },
+  // The site's ⌘K palette.
+  search: {
+    name: "Search",
+    loading: "Loading search…",
+    description: "Find a component or a page.",
+    placeholder: "Search components and pages…",
+    actionsPlaceholder: "Search actions…",
+    results: "Results",
+    empty: "No results. Try another word.",
+    hasActions: "Has actions: press the right arrow key",
+    actions: "Actions",
+    back: "Back",
+    close: "Close",
+    pages: "Pages",
+    home: "Home",
+    themeWords: ["tokens", "colors"],
+    settings: "More",
+    theme: { system: "System theme", light: "Light theme", dark: "Dark theme" },
+    current: "Current",
+    use: "Use",
+    open: "Open",
+    copy: "Copy install command",
+    copyFailed: "Couldn’t copy. The command is selected, so copy it by hand.",
+    githubWords: ["source", "code", "repository"],
+    loadFailed: "Search didn’t load. Try again or reload the page.",
+  },
   themeToggle: {
     label: (mode?: "system" | "light" | "dark") =>
       mode

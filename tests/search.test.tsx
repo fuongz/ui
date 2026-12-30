@@ -1,0 +1,305 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { SiteSearch } from "#/components/site/search";
+import { SearchPalette } from "#/components/site/search-palette";
+import { t } from "#/content/en";
+import CommandPaletteDemo from "#/demos/command-palette";
+import { setManager } from "#/lib/package-manager";
+import { addCommand, components, MANAGERS } from "#/lib/registry";
+
+const settle = () =>
+  act(() => new Promise<void>((done) => setTimeout(done, 20)));
+
+async function page(content: ReactNode = <SiteSearch />) {
+  const root = createRootRoute({
+    component: () => (
+      <>
+        {content}
+        <main id="main" tabIndex={-1} />
+      </>
+    ),
+  });
+  const router = createRouter({
+    routeTree: root.addChildren(
+      ["/", "/installation", "/items/$name"].map((path) =>
+        createRoute({ getParentRoute: () => root, path }),
+      ),
+    ),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  await act(() => router.load());
+  render(<RouterProvider router={router} />);
+  await settle();
+  return router;
+}
+
+async function press(
+  key: string,
+  more: KeyboardEventInit = {},
+  target: Element = document.activeElement ?? document.body,
+) {
+  let passed = true;
+  await act(async () => {
+    passed = fireEvent.keyDown(target, { key, ...more });
+  });
+  await settle();
+  return passed;
+}
+const chord = () => press("k", { metaKey: true });
+const type = async (value: string) => {
+  await act(async () => {
+    fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+  });
+  await settle();
+};
+
+const dialogs = () =>
+  [...document.querySelectorAll('[data-slot="command-dialog"]')].filter(
+    (dialog) => !dialog.hasAttribute("data-closed"),
+  );
+const ours = () => screen.queryByRole("dialog", { name: t.search.name });
+const options = (group: string) =>
+  within(screen.getByRole("group", { name: group }))
+    .getAllByRole("option")
+    .map((option) => option.textContent);
+
+const clipboard = (writeText: (text: string) => Promise<void>) =>
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+
+// Before the page is there to hear of it.
+beforeEach(() => setManager("bun"));
+afterEach(() => {
+  localStorage.clear();
+  window.getSelection()?.removeAllRanges();
+});
+
+describe("Site search", () => {
+  for (const [what, held] of [
+    ["⌘K", { metaKey: true }],
+    ["Ctrl K", { ctrlKey: true }],
+  ] as const) {
+    test(`opens with ${what}, and closes with it`, async () => {
+      await page();
+      expect(await press("k", held)).toBe(false);
+      expect(ours()).not.toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole("combobox"));
+      await press("k", held);
+      expect(ours()).toBeNull();
+    });
+  }
+
+  test("leaves other presses alone", async () => {
+    await page();
+    const stop = (event: Event) => event.preventDefault();
+    document.body.addEventListener("keydown", stop);
+    await chord();
+    document.body.removeEventListener("keydown", stop);
+    await press("k", { metaKey: true, repeat: true });
+    await press("k", { metaKey: true, isComposing: true });
+    await press("k", { metaKey: true, shiftKey: true });
+    await press("k");
+    expect(ours()).toBeNull();
+  });
+
+  test("the button opens it, and Escape gives focus back", async () => {
+    await page();
+    const button = screen.getByRole("button", { name: t.search.name });
+    await act(async () => void fireEvent.click(button));
+    await settle();
+    expect(ours()).not.toBeNull();
+    await press("Escape");
+    expect(ours()).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  test("a later render leaves focus where the visitor put it", async () => {
+    await page();
+    await chord();
+    const close = screen.getByRole("button", { name: t.search.close });
+    act(() => close.focus());
+    await act(async () => setManager("npm"));
+    await settle();
+    expect(document.activeElement).toBe(close);
+  });
+
+  test("a change of page under it closes it", async () => {
+    const router = await page();
+    await chord();
+    await act(() => router.navigate({ to: "/installation" }));
+    await settle();
+    expect(ours()).toBeNull();
+  });
+
+  test("keeps what is typed while it loads", async () => {
+    let arrive = () => {};
+    const load = () =>
+      new Promise<typeof SearchPalette>((done) => {
+        arrive = () => done(SearchPalette);
+      });
+    await page(<SiteSearch load={load} />);
+    await chord();
+    const holder = screen.getByRole("textbox", { name: t.search.name });
+    expect(document.activeElement).toBe(holder);
+    fireEvent.change(holder, { target: { value: "tab" } });
+    await act(async () => arrive());
+    await settle();
+    const field = screen.getByRole("combobox") as HTMLInputElement;
+    expect(field.value).toBe("tab");
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(options(t.home.components)[0]).toStartWith("Tabs");
+  });
+
+  test("⌘K or Escape while it loads calls it off", async () => {
+    let arrive = () => {};
+    const load = () =>
+      new Promise<typeof SearchPalette>((done) => {
+        arrive = () => done(SearchPalette);
+      });
+    await page(<SiteSearch load={load} />);
+    await chord();
+    await chord();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    await chord();
+    await press("Escape");
+    await act(async () => arrive());
+    await settle();
+    expect(ours()).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  test("says when it did not load, and tries again", async () => {
+    let tries = 0;
+    const load = () =>
+      tries++ ? Promise.resolve(SearchPalette) : Promise.reject(new Error());
+    await page(<SiteSearch load={load} />);
+    await chord();
+    expect(screen.getByRole("alert").textContent).toBe(t.search.loadFailed);
+    await chord();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(ours()).not.toBeNull();
+  });
+
+  test("lists the registry's components with their descriptions", async () => {
+    await page();
+    await chord();
+    expect(options(t.home.components)).toEqual(
+      components.map(
+        (item) => `${item.title ?? item.name}${item.description ?? ""}`,
+      ),
+    );
+    expect(options(t.search.pages)).toEqual(["Home", "Installation", "Theme"]);
+    const all = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  test("a chosen row opens its page and focus goes to it", async () => {
+    const router = await page();
+    router.subscribe("onRendered", () =>
+      document.getElementById("main")?.focus(),
+    );
+    await chord();
+    await type("frame");
+    await press("Enter");
+    expect(router.state.location.pathname).toBe("/items/frame");
+    expect(dialogs()).toHaveLength(0);
+    expect(document.activeElement?.id).toBe("main");
+  });
+
+  for (const manager of MANAGERS) {
+    test(`copies the ${manager} command`, async () => {
+      let copied = "";
+      clipboard(async (text) => {
+        copied = text;
+      });
+      setManager(manager);
+      await page();
+      await chord();
+      await type("button");
+      await press("ArrowRight");
+      await press("ArrowDown");
+      await press("Enter");
+      expect(copied).toBe(addCommand("button", manager));
+      expect(ours()).toBeNull();
+      expect(document.querySelector("[aria-live]")?.textContent).toBe(
+        "Copied install command.",
+      );
+    });
+  }
+
+  test("a failed copy shows the command, selected", async () => {
+    clipboard(() => Promise.reject());
+    await page();
+    await chord();
+    await type("kbd");
+    await press("ArrowRight");
+    await press("ArrowDown");
+    await press("Enter");
+    expect(document.querySelector("[aria-live]")?.textContent).toBe(
+      t.search.copyFailed,
+    );
+    expect(window.getSelection()?.toString()).toBe(addCommand("kbd"));
+  });
+
+  const both = (
+    <>
+      <SiteSearch />
+      <CommandPaletteDemo />
+    </>
+  );
+  const other = (
+    <>
+      <CommandPaletteDemo />
+      <SiteSearch />
+    </>
+  );
+  for (const [order, content] of [
+    ["the site listens first", both],
+    ["the demo listens first", other],
+  ] as const) {
+    test(`on the demo's page one press opens the demo's: ${order}`, async () => {
+      await page(content);
+      await chord();
+      expect(dialogs()).toHaveLength(1);
+      expect(ours()).toBeNull();
+      // Its own ⌘K closes it, and opens nothing on top.
+      await chord();
+      expect(dialogs()).toHaveLength(0);
+    });
+
+    test(`⌘K never stacks the demo's on ours: ${order}`, async () => {
+      await page(content);
+      const button = screen.getByRole("button", { name: t.search.name });
+      await act(async () => void fireEvent.click(button));
+      await settle();
+      expect(dialogs()).toHaveLength(1);
+      await chord();
+      expect(dialogs()).toHaveLength(0);
+    });
+  }
+
+  test("opens where the demo is not showing", async () => {
+    await page(
+      <>
+        <div hidden>
+          <CommandPaletteDemo />
+        </div>
+        <SiteSearch />
+      </>,
+    );
+    await chord();
+    expect(dialogs()).toHaveLength(1);
+    expect(ours()).not.toBeNull();
+  });
+});
