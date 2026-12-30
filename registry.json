@@ -313,6 +313,33 @@
           }
         ]
       }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Rows that open, each with a key that stays down while open.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "cn"
+      ],
+      "registryDependencies": ["https://ui.phake.app/r/frame.json"],
+      "files": [
+        { "path": "src/registry/ui/accordion.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
     }
   ]
 }

@@ -14,6 +14,7 @@ describe("ItemShowcase", () => {
       "spinner",
       "kbd",
       "frame",
+      "accordion",
       "command-palette",
       "not-made-yet",
     ]) {

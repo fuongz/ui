@@ -138,6 +138,8 @@ export const t = {
       "basic-tabs.tsx": "Basic",
       "ghost-tabs.tsx": "Ghost",
       "vertical-tabs.tsx": "Vertical",
+      "basic-accordion.tsx": "Basic",
+      "multiple-accordion.tsx": "Several open",
       "next-themes.tsx": "With next-themes",
       "own-store.tsx": "With your own store",
     } as Record<string, string>,
@@ -192,6 +194,7 @@ export const t = {
       names: { default: "Default", outline: "Outline" },
       working: "Working…",
     },
+    accordion: { rows: ["Shipping", "Returns"] },
     frame: { header: "Header", panel: "Panel" },
     palette: { search: "Search", rows: ["Calendar", "Search emoji"] },
     tabs: {
@@ -365,6 +368,42 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "tabsListVariants",
       about: "Returns the list’s classes for a variant.",
+      props: [],
+    },
+  ],
+  accordion: [
+    {
+      name: "Accordion",
+      inherits:
+        "Takes all Base UI Accordion props, such as multiple, defaultValue, value, onValueChange and disabled.",
+      note: "value and defaultValue are arrays, even when only one row can open.",
+      props: [
+        {
+          name: "hiddenUntilFound",
+          type: "boolean",
+          default: "true",
+          about:
+            "Lets the browser’s find in page open closed rows. Their content stays mounted. Set to false to unmount it.",
+        },
+      ],
+    },
+    {
+      name: "AccordionItem",
+      about: "One row.",
+      inherits:
+        "Takes all Base UI Accordion Item props, such as value and disabled.",
+      props: [],
+    },
+    {
+      name: "AccordionTrigger",
+      about: "The row’s button, inside an <h3>. It adds the chevron.",
+      inherits: "Takes all Base UI Accordion Trigger props.",
+      props: [],
+    },
+    {
+      name: "AccordionContent",
+      about: "What the row opens. className styles the box inside the panel.",
+      inherits: "Takes all Base UI Accordion Panel props.",
       props: [],
     },
   ],

@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { Fragment } from "react";
 import { type ExportDoc, type PropDoc, t } from "#/content/en";
 import { Frame, FrameHeader, FramePanel } from "#/registry/ui/frame";
 
@@ -6,7 +7,7 @@ const text = t.item.prop;
 
 // Four columns where the list is wide, one under another where it is not.
 const columns =
-  "@min-[40rem]:grid @min-[40rem]:grid-cols-[7rem_minmax(0,12rem)_minmax(0,6rem)_minmax(0,1fr)] @min-[40rem]:gap-x-4";
+  "@min-[40rem]:grid @min-[40rem]:grid-cols-[8.5rem_minmax(0,11.5rem)_minmax(0,6rem)_minmax(0,1fr)] @min-[40rem]:gap-x-4";
 // Read at every width, seen only where there are no column names.
 const label = "font-sans text-xs text-muted-foreground @min-[40rem]:sr-only";
 
@@ -59,7 +60,13 @@ function Prop({ name, type, default: value, required, about }: PropDoc) {
   return (
     <div className={cn("flex flex-col gap-1.5 p-3 text-sm", columns)}>
       <dt className="min-w-0 font-mono wrap-anywhere @min-[40rem]:text-xs @min-[40rem]:leading-5">
-        {name}
+        {/* A name too long for its column breaks before a capital. */}
+        {name.split(/(?=[A-Z])/).map((part, index) => (
+          <Fragment key={part}>
+            {index > 0 && <wbr />}
+            {part}
+          </Fragment>
+        ))}
         {required && (
           <span className="block font-sans text-xs text-muted-foreground">
             {text.required}

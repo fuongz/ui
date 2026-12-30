@@ -1,3 +1,4 @@
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import { cn } from "cn";
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
@@ -220,6 +221,38 @@ function Parts() {
   );
 }
 
+// The accordion's key, latched down under an open row.
+const latched =
+  "translate-y-px border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.345_-_0.14)_c_h)] bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.15_-_0.055)_c_h)] pb-0 shadow-none";
+
+// Two still rows: one closed, its key up, and one open.
+function Rows() {
+  const [closed, open] = t.demo.accordion.rows;
+  return (
+    <Frame className="w-44 max-w-full bg-foreground/5 dark:bg-muted">
+      <FramePanel className="divide-y p-0 text-sm font-medium">
+        {[closed, open].map((row) => (
+          <div key={row} className="flex h-11 items-center gap-3 px-3">
+            {row}
+            <Kbd
+              data-key=""
+              className={cn(
+                "ms-auto size-6 px-0 text-muted-foreground",
+                row === open && latched,
+              )}
+            >
+              <Icon
+                icon={ArrowDown01Icon}
+                className={cn("size-4", row === open && "rotate-180")}
+              />
+            </Kbd>
+          </div>
+        ))}
+      </FramePanel>
+    </Frame>
+  );
+}
+
 // A still palette: the field, the highlighted row and one below it.
 function Palette() {
   return (
@@ -278,6 +311,7 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   "theme-toggle": { content: <Theme /> },
   tabs: { content: <Settings /> },
   frame: { content: <Parts />, hidden: true },
+  accordion: { content: <Rows />, hidden: true },
   "command-palette": { content: <Palette />, hidden: true },
 };
 
