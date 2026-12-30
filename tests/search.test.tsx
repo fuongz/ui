@@ -6,7 +6,14 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { SiteSearch } from "#/components/site/search";
 import { SearchPalette } from "#/components/site/search-palette";
@@ -77,9 +84,28 @@ const clipboard = (writeText: (text: string) => Promise<void>) =>
     value: { writeText },
   });
 
+// What the page put off until it is idle.
+let idle: (() => void)[] = [];
+const rest = async () => {
+  await act(async () => {
+    for (const run of idle.splice(0)) run();
+  });
+  await settle();
+};
+
 // Before the page is there to hear of it.
-beforeEach(() => setManager("bun"));
+beforeEach(() => {
+  setManager("bun");
+  idle = [];
+  Object.assign(globalThis, {
+    requestIdleCallback: (run: () => void) => idle.push(run),
+    cancelIdleCallback: () => {},
+  });
+});
 afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(globalThis, "requestIdleCallback");
+  Reflect.deleteProperty(globalThis, "cancelIdleCallback");
   localStorage.clear();
   window.getSelection()?.removeAllRanges();
 });
@@ -159,6 +185,59 @@ describe("Site search", () => {
     expect(document.activeElement).toBe(field);
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(options(t.home.components)[0]).toStartWith("Tabs");
+  });
+
+  test("fetches it once when idle, and opens without a stand-in", async () => {
+    let loads = 0;
+    const load = () => {
+      loads++;
+      return Promise.resolve(SearchPalette);
+    };
+    await page(<SiteSearch load={load} />);
+    expect([loads, idle.length]).toEqual([0, 1]);
+    await rest();
+    expect(ours()).toBeNull();
+    act(
+      () => void fireEvent.keyDown(document.body, { key: "k", metaKey: true }),
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(ours()).not.toBeNull();
+    expect(loads).toBe(1);
+    await settle();
+  });
+
+  test("a failed fetch when idle says nothing, and a press tries again", async () => {
+    let tries = 0;
+    const load = () =>
+      tries++ ? Promise.resolve(SearchPalette) : Promise.reject(new Error());
+    await page(<SiteSearch load={load} />);
+    await rest();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await chord();
+    expect(ours()).not.toBeNull();
+  });
+
+  test("the stand-in is seen only after a long wait, then gives way at once", async () => {
+    let arrive = () => {};
+    const load = () =>
+      new Promise<typeof SearchPalette>((done) => {
+        arrive = () => done(SearchPalette);
+      });
+    await page(<SiteSearch load={load} />);
+    await chord();
+    const unseen = () =>
+      screen.getByRole("textbox").classList.contains("opacity-0");
+    expect(unseen()).toBe(true);
+    await act(() => new Promise<void>((done) => setTimeout(done, 420)));
+    expect(unseen()).toBe(false);
+    await act(async () => arrive());
+    await settle();
+    const fades = () =>
+      dialogs()[0]?.classList.contains("data-starting-style:opacity-0");
+    expect(fades()).toBe(false);
+    await chord();
+    await chord();
+    expect(fades()).toBe(true);
   });
 
   test("⌘K or Escape while it loads calls it off", async () => {

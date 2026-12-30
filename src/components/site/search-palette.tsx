@@ -28,6 +28,8 @@ export type SearchPaletteProps = {
   onOpenChange: (open: boolean) => void;
   // What was typed before the palette was here.
   arrive: () => string;
+  // A field already stands in its place: fading in from nothing would blink.
+  atOnce: boolean;
   // What had focus when it was asked for.
   from: RefObject<HTMLElement | null>;
   modifier: string;
@@ -68,6 +70,7 @@ export function SearchPalette({
   open,
   onOpenChange,
   arrive,
+  atOnce,
   from,
   modifier,
 }: SearchPaletteProps) {
@@ -171,6 +174,7 @@ export function SearchPalette({
         title={text.name}
         description={text.description}
         closeLabel={text.close}
+        className={atOnce ? "data-starting-style:opacity-100" : undefined}
       >
         <Command ref={attach}>
           <CommandInput

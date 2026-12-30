@@ -13,7 +13,7 @@ export function Notice({
   onClose?: () => void;
 }) {
   return createPortal(
-    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-[min(28rem,calc(100%-2rem))] items-start gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg">
+    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-[min(28rem,calc(100%-2rem))] items-start gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] starting:translate-y-2 starting:opacity-0">
       {children}
       {onClose && (
         <Button

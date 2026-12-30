@@ -17,8 +17,8 @@ import { Button } from "#/registry/ui/button";
 
 type Palette = ComponentType<SearchPaletteProps>;
 
-// Fetched on the first use. A failure is forgotten, so the next press tries
-// again.
+// Fetched once the page is idle, or on the first use. A failure is forgotten, so
+// the next press tries again.
 let loading: Promise<Palette> | undefined;
 const fetchPalette = () => {
   loading ??= import("#/components/site/search-palette").then(
@@ -30,6 +30,27 @@ const fetchPalette = () => {
   );
   return loading;
 };
+
+// Runs once the page has loaded and has nothing better to do. Safari has no
+// `requestIdleCallback`.
+function whenIdle(run: () => void) {
+  const idles = typeof requestIdleCallback === "function";
+  let handle: number | undefined;
+  const wait = () => {
+    handle = idles ? requestIdleCallback(run) : window.setTimeout(run, 500);
+  };
+  if (document.readyState === "complete") wait();
+  else window.addEventListener("load", wait, { once: true });
+  return () => {
+    window.removeEventListener("load", wait);
+    if (handle === undefined) return;
+    if (idles) cancelIdleCallback(handle);
+    else clearTimeout(handle);
+  };
+}
+
+// Only a wait longer than this shows that something is loading.
+const PATIENCE = 400;
 
 const never = () => () => {};
 const modifierKey = () =>
@@ -59,6 +80,8 @@ export function SiteSearch({
   const [Palette, setPalette] = useState<Palette>();
   const [open, setOpen] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  // The wait got long enough to show, and stays so until the next press.
+  const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
   const modifier = useSyncExternalStore(never, modifierKey, () => "⌘");
   const button = useRef<HTMLButtonElement>(null);
@@ -67,7 +90,12 @@ export function SiteSearch({
   const wanted = useRef(false);
   const from = useRef<HTMLElement | null>(null);
 
-  const preload = () => void load().catch(() => {});
+  // Mounted closed, so that the first open looks like every other.
+  const preload = () =>
+    void load().then(
+      (loaded) => setPalette(() => loaded),
+      () => {},
+    );
 
   const cancel = (back: boolean) => {
     wanted.current = false;
@@ -83,6 +111,7 @@ export function SiteSearch({
         ? active
         : null);
     setFailed(false);
+    setSlow(false);
     if (Palette) return setOpen(true);
     wanted.current = true;
     flushSync(() => setWaiting(true));
@@ -90,7 +119,7 @@ export function SiteSearch({
     load().then(
       (loaded) => {
         if (!wanted.current) return;
-        setPalette(() => loaded);
+        flushSync(() => setPalette(() => loaded));
         setOpen(true);
       },
       () => {
@@ -118,6 +147,15 @@ export function SiteSearch({
     event.preventDefault();
     show();
   });
+
+  const onIdle = useEffectEvent(preload);
+  useEffect(() => whenIdle(() => onIdle()), []);
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), PATIENCE);
+    return () => clearTimeout(timer);
+  }, [waiting]);
 
   useEffect(() => {
     const held = (event: KeyboardEvent) => onHeld(event);
@@ -157,14 +195,15 @@ export function SiteSearch({
       </Button>
       {waiting &&
         createPortal(
-          // Where the palette's field will be.
+          // Where the palette's field will be. It takes the typing at once, but
+          // is only seen when the wait is long.
           <input
             ref={holder}
             aria-label={t.search.name}
             placeholder={t.search.loading}
             autoComplete="off"
             spellCheck={false}
-            className="fixed top-4 left-1/2 z-50 h-12 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-[calc(var(--radius)*1.6)] border bg-popover px-4.5 text-base text-popover-foreground shadow-xl placeholder:text-muted-foreground sm:top-[14%] sm:text-sm"
+            className={`fixed top-4 left-1/2 z-50 h-12 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-[calc(var(--radius)*1.6)] border bg-popover px-4.5 text-base text-popover-foreground shadow-xl placeholder:text-muted-foreground sm:top-[14%] sm:text-sm ${slow ? "" : "pointer-events-none opacity-0"}`}
             onKeyDown={(event) => {
               if (event.key !== "Escape") return;
               event.preventDefault();
@@ -194,6 +233,7 @@ export function SiteSearch({
           open={open}
           onOpenChange={setOpen}
           arrive={arrive}
+          atOnce={slow}
           from={from}
           modifier={modifier}
         />
