@@ -7,10 +7,9 @@ import { MANAGERS } from "#/lib/registry";
 import { Frame, FrameHeader, FramePanel } from "#/registry/ui/frame";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/registry/ui/tabs";
 
-// For a ghost list on a frame's header: the pill is the page's color there,
-// since the header is already gray.
-export const headerPill =
-  "noscript:hidden *:data-[slot=tabs-indicator]:bg-background *:data-[slot=tabs-indicator]:shadow-sm dark:*:data-[slot=tabs-indicator]:bg-foreground/8 dark:*:data-[slot=tabs-indicator]:shadow-none";
+// For a list on a frame's header: no box of its own, since the header is
+// already gray.
+export const headerPill = "noscript:hidden rounded-none bg-transparent p-0";
 
 // One command, with a choice of package manager that every such block shares.
 export function CommandBlock({
@@ -36,7 +35,6 @@ export function CommandBlock({
     >
       <FrameHeader render={<figcaption />} className="pl-1">
         <TabsList
-          variant="ghost"
           activateOnFocus
           aria-label={t.item.manager}
           className={headerPill}

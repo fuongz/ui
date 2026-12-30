@@ -13,7 +13,7 @@ import { ThemeToggle } from "#/registry/ui/theme-toggle";
 
 // Kbd's `data-held` look, while the pointer is over the showcase.
 const sunkKey =
-  "arrow-point:translate-y-px arrow-point:bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] arrow-point:pb-0 arrow-point:shadow-none motion-reduce:arrow-point:translate-y-0 motion-reduce:arrow-point:pb-0.5";
+  "arrow-point:translate-y-px arrow-point:border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.395_-_0.185)_c_h)] arrow-point:bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] arrow-point:pb-0 arrow-point:shadow-none motion-reduce:arrow-point:translate-y-0 motion-reduce:arrow-point:pb-0.5";
 
 // Nothing is pressed here, so <LiveKeys /> leaves these keys alone: the empty
 // `data-key` matches no key.

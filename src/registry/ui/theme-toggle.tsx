@@ -125,26 +125,30 @@ function spreadTheme(origin: Element, apply: () => void, spread = true) {
   });
 }
 
-const shown = "scale-100 opacity-100 blur-none";
-const hidden = "scale-90 opacity-0 blur-[2px]";
+const shown = "rotate-0 scale-100 opacity-100";
+const before = "rotate-90 scale-50 opacity-0";
+const after = "-rotate-90 scale-50 opacity-0";
 
 function iconState(
   icon: ThemeMode,
   value: ThemeMode | undefined,
   withSystem: boolean,
 ) {
-  if (value) return icon === value ? shown : hidden;
+  if (value) {
+    if (icon === value) return shown;
+    return MODES.indexOf(icon) < MODES.indexOf(value) ? before : after;
+  }
   if (icon === "system")
     return withSystem
-      ? "in-data-[theme-mode=light]:scale-90 in-data-[theme-mode=light]:opacity-0 in-data-[theme-mode=light]:blur-[2px] in-data-[theme-mode=dark]:scale-90 in-data-[theme-mode=dark]:opacity-0 in-data-[theme-mode=dark]:blur-[2px]"
-      : hidden;
+      ? "in-data-[theme-mode=light]:rotate-90 in-data-[theme-mode=light]:scale-50 in-data-[theme-mode=light]:opacity-0 in-data-[theme-mode=dark]:rotate-90 in-data-[theme-mode=dark]:scale-50 in-data-[theme-mode=dark]:opacity-0"
+      : before;
   if (icon === "light")
     return withSystem
-      ? "scale-90 opacity-0 blur-[2px] in-data-[theme-mode=light]:scale-100 in-data-[theme-mode=light]:opacity-100 in-data-[theme-mode=light]:blur-none"
-      : "dark:scale-90 dark:opacity-0 dark:blur-[2px]";
+      ? "-rotate-90 scale-50 opacity-0 in-data-[theme-mode=light]:rotate-0 in-data-[theme-mode=light]:scale-100 in-data-[theme-mode=light]:opacity-100 in-data-[theme-mode=dark]:rotate-90"
+      : "dark:rotate-90 dark:scale-50 dark:opacity-0";
   return withSystem
-    ? "scale-90 opacity-0 blur-[2px] in-data-[theme-mode=dark]:scale-100 in-data-[theme-mode=dark]:opacity-100 in-data-[theme-mode=dark]:blur-none"
-    : "scale-90 opacity-0 blur-[2px] dark:scale-100 dark:opacity-100 dark:blur-none";
+    ? "-rotate-90 scale-50 opacity-0 in-data-[theme-mode=dark]:rotate-0 in-data-[theme-mode=dark]:scale-100 in-data-[theme-mode=dark]:opacity-100"
+    : "-rotate-90 scale-50 opacity-0 dark:rotate-0 dark:scale-100 dark:opacity-100";
 }
 
 const ICONS = [
@@ -186,6 +190,16 @@ function ThemeToggle({
         ? "dark"
         : "light"
       : known;
+
+  const [painted, setPainted] = useState(false);
+  const ready = mode !== undefined;
+  useEffect(() => {
+    if (!ready) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setPainted(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
 
   const [said, setSaid] = useState<ThemeMode>();
   const pending = useRef<ThemeMode>(undefined);
@@ -233,7 +247,9 @@ function ThemeToggle({
               aria-hidden="true"
               data-theme-icon={key}
               className={cn(
-                "col-start-1 row-start-1 transition-[opacity,scale,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                "col-start-1 row-start-1",
+                painted &&
+                  "[transition:rotate_250ms_cubic-bezier(0.33,1,0.68,1),scale_250ms_cubic-bezier(0.33,1,0.68,1),opacity_150ms_ease-out] motion-reduce:[transition:none]",
                 iconState(key, mode, modes.includes("system")),
               )}
             />

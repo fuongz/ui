@@ -43,7 +43,10 @@ const chosen = () =>
     .map((el) => el.textContent);
 const marker = () =>
   document.querySelector('[data-slot="tabs-indicator"]') as HTMLElement;
-const slides = () => marker().classList.contains("duration-200");
+const slides = () =>
+  ["[--slide:200ms]", "duration-200"].some((name) =>
+    marker().classList.contains(name),
+  );
 const key = (name: string) =>
   act(async () => {
     fireEvent.keyDown(document.activeElement as Element, { key: name });
@@ -154,7 +157,7 @@ describe("Tabs", () => {
 
   test("the default is a pill on a gray list, line is an underline", () => {
     for (const [variant, list, mark] of [
-      [undefined, "bg-muted", "bg-background"],
+      [undefined, "bg-muted", "bg-(--key-fill)"],
       ["line", "gap-2", "border-b-2"],
     ] as const) {
       const { unmount } = render(<Example variant={variant} />);
@@ -170,9 +173,8 @@ describe("Tabs", () => {
     }
   });
 
-  test("ghost is the default's pill and tabs, with no box", () => {
+  test("ghost is the default's pill size, flat and with no box", () => {
     const { unmount } = render(<Example />);
-    const tabs = tab("A").className;
     unmount();
     render(<Example variant="ghost" orientation="vertical" />);
     const list = screen.getByRole("tablist");
@@ -180,10 +182,30 @@ describe("Tabs", () => {
     for (const box of ["bg-muted", "p-1"])
       expect(list.classList.contains(box)).toBe(false);
     expect(list.className).not.toContain("rounded");
-    // Forced colors, vertical and the 44px hit areas come with the tab.
-    expect(tab("A").className).toBe(tabs);
+    for (const shared of ["h-7", "after:-inset-y-2"])
+      expect(tab("A").classList.contains(shared)).toBe(true);
+    expect(tab("A").className).not.toContain("before:");
+    expect(marker().className).not.toContain("shadow-");
     expect(marker().classList.contains("bg-foreground/8")).toBe(true);
-    expect(marker().classList.contains("bg-background")).toBe(false);
+    expect(marker().classList.contains("bg-(--key-fill)")).toBe(false);
+  });
+
+  test("any tab of the default sinks under the pointer, box unmoved", () => {
+    render(<Example />);
+    const sunk =
+      "group-has-[[data-active]:active:not([data-disabled])]/tabs-list:";
+    for (const name of ["top-px", "shadow-none", "[--rise:0s]"])
+      expect(marker().classList.contains(`${sunk}${name}`)).toBe(true);
+    for (const el of [tab("A"), tab("B")]) {
+      for (const name of [
+        "active:not-data-disabled:pb-0",
+        "active:not-data-disabled:before:opacity-100",
+        "motion-reduce:active:not-data-disabled:pb-0.5",
+      ])
+        expect(el.classList.contains(name)).toBe(true);
+      // Base UI measures the tab as drawn, so a moved tab would move the key.
+      expect(el.className).not.toContain("translate");
+    }
   });
 
   test("ghost slides after a choice too", async () => {

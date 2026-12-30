@@ -395,12 +395,20 @@ function CommandList({
   const { top, current, slide, list, cause, listId } = command;
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [more, setMore] = useState(false);
   const [box, setBox] = useState<{
     x: number;
     y: number;
     width: number;
     height: number;
   } | null>(null);
+
+  const measureScroll = () => {
+    const node = scroller.current;
+    if (!node) return;
+    setScrolled(node.scrollTop > 0);
+    setMore(node.scrollHeight - node.clientHeight - node.scrollTop > 1);
+  };
 
   const measure = (row: HTMLElement | null | undefined) => {
     const next = row
@@ -439,6 +447,7 @@ function CommandList({
       command.setCurrent(next);
     command.setCount(rows(list.current).length);
     measure(row);
+    measureScroll();
   };
 
   const latest = useRef(sync);
@@ -468,6 +477,7 @@ function CommandList({
         ? null
         : new ResizeObserver(changed);
     sizes?.observe(node);
+    if (scroller.current) sizes?.observe(scroller.current);
     return () => {
       mutations.disconnect();
       sizes?.disconnect();
@@ -496,13 +506,14 @@ function CommandList({
       ref={scroller}
       data-slot="command-scroller"
       data-scrolled={scrolled ? "" : undefined}
+      data-more={more ? "" : undefined}
       onScroll={(event) => {
         onScroll?.(event);
-        setScrolled(event.currentTarget.scrollTop > 0);
+        measureScroll();
       }}
       onClick={() => command.input.current?.focus()}
       className={cn(
-        "relative isolate max-h-[min(26rem,calc(86dvh-4rem))] scroll-pt-6 scroll-pb-2 overflow-x-hidden overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,transparent,black_var(--top,0px),black_calc(100%-var(--foot,0px)),transparent_calc(100%-var(--end,0px)))] px-2 pb-2 group-has-data-[slot=command-bar]/command:scroll-pb-18 group-has-data-[slot=command-bar]/command:pb-18 group-has-data-[slot=command-bar]/command:[--end:1rem] group-has-data-[slot=command-bar]/command:[--foot:4.5rem] data-scrolled:[--top:1.25rem] contrast-more:mask-none! forced-colors:mask-none!",
+        "relative isolate max-h-[min(26rem,calc(86dvh-4rem))] scroll-py-6 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] contrast-more:[scrollbar-width:thin] forced-colors:[scrollbar-width:thin] [&::-webkit-scrollbar]:hidden contrast-more:[&::-webkit-scrollbar]:block contrast-more:[&::-webkit-scrollbar]:w-1.5 contrast-more:[&::-webkit-scrollbar-thumb]:rounded-full contrast-more:[&::-webkit-scrollbar-thumb]:bg-muted-foreground forced-colors:[&::-webkit-scrollbar]:block forced-colors:[&::-webkit-scrollbar]:w-1.5 forced-colors:[&::-webkit-scrollbar-thumb]:bg-[CanvasText] mask-[linear-gradient(to_bottom,transparent,black_var(--top,0px),black_calc(100%-var(--foot,0px)),transparent_calc(100%-var(--end,0px)))] px-2 pb-2 group-has-data-[slot=command-bar]/command:scroll-pb-16 group-has-data-[slot=command-bar]/command:pb-16 group-has-data-[slot=command-bar]/command:[--end:2.75rem] group-has-data-[slot=command-bar]/command:[--foot:4rem] data-scrolled:[--top:1.25rem] data-more:not-group-has-data-[slot=command-bar]/command:[--foot:1.25rem] contrast-more:mask-none! forced-colors:mask-none!",
         className,
       )}
       {...props}
@@ -780,11 +791,22 @@ function CommandSeparator({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-const pillButton =
-  "relative flex h-7 cursor-pointer items-center gap-2 rounded-full px-2.5 text-sm outline-ring transition-[background-color,translate] duration-150 ease-out after:absolute after:inset-x-0 after:-inset-y-2 hover:bg-foreground/8 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0";
+const surface = "pointer-events-auto flex h-9 items-center border";
 
-const chip =
-  "pointer-events-auto flex h-9 items-center rounded-full border bg-popover shadow-sm dark:shadow-none";
+const chip = cn(surface, "rounded-md border-border/60 bg-popover");
+
+const keyHalf = cn(
+  surface,
+  "relative cursor-pointer gap-2 rounded-s-md border-(--key-ring) bg-(--key-fill) px-3.5 pb-0.5 text-sm text-(--key-text) shadow-[inset_0_-2px_0_0_var(--key-lip)] outline-ring transition-[background-color,border-color,box-shadow,translate] duration-150 ease-out not-last:border-e-0 not-last:pe-[9px] last:rounded-e-md after:absolute after:inset-x-0 after:-inset-y-[5px] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none",
+  "[--face:var(--key-fill)] [--key-base:var(--popover)] [--key-fill:var(--key-base)] [--key-text:var(--popover-foreground)]",
+  "[--key-push:oklch(from_var(--key-text)_calc((0.6_-_l)*1000)_0_0)]",
+  "[--key-hover:oklch(from_color-mix(in_oklab,var(--key-base),var(--key-push)_12%)_clamp(0.3,l,max(0.87,l_-_0.055))_c_h)]",
+  "[--key-active:oklch(from_color-mix(in_oklab,var(--key-base),var(--key-push)_20%)_clamp(0.36,l,max(0.83,l_-_0.09))_c_h)]",
+  "[--key-ring:oklch(from_var(--key-fill)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.195_-_0.085)_c_h)]",
+  "[--key-lip:oklch(from_var(--key-fill)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.11_-_0.05)_c_h)]",
+  "hover:[--key-fill:var(--key-hover)] active:[--key-fill:var(--key-active)]",
+  "active:translate-y-px active:pb-0 active:shadow-[inset_0_0_0_0_var(--key-lip)] motion-reduce:active:translate-y-0 motion-reduce:active:pb-0.5",
+);
 
 const context = cn(
   chip,
@@ -811,7 +833,7 @@ function CommandBar({
     <div
       data-slot="command-bar"
       className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-3",
+        "pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-2",
         className,
       )}
       {...props}
@@ -832,10 +854,11 @@ function CommandBar({
         )
       )}
       {current && (
-        <div className={cn(chip, "ms-auto shrink-0 gap-1 px-1")}>
+        <div className="ms-auto flex shrink-0">
           <button
             type="button"
-            className={pillButton}
+            data-slot="button"
+            className={keyHalf}
             onClick={() => {
               row()?.click();
               input.current?.focus();
@@ -848,10 +871,15 @@ function CommandBar({
           </button>
           {current.actions && (
             <>
-              <span aria-hidden="true" className="h-4 w-px bg-border" />
+              <span
+                aria-hidden="true"
+                data-slot="command-bar-separator"
+                className="relative -ms-px mb-0.5 h-4 w-px self-center bg-border forced-colors:bg-[CanvasText]"
+              />
               <button
                 type="button"
-                className={pillButton}
+                data-slot="button"
+                className={cn(keyHalf, "rounded-s-none border-s-0 ps-2")}
                 onClick={() => {
                   const value = row()?.dataset.value;
                   if (value !== undefined) push(stack.length - 1, value);

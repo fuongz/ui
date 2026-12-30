@@ -513,7 +513,24 @@ describe("Command Palette", () => {
     // Clear of the floating bar.
     expect(
       document.querySelector("[data-slot=command-scroller]")?.className,
-    ).toContain("group-has-data-[slot=command-bar]/command:scroll-pb-18");
+    ).toContain("group-has-data-[slot=command-bar]/command:scroll-pb-16");
+  });
+
+  test("the list says when rows are left below", () => {
+    render(<Inline />);
+    const list = document.querySelector<HTMLElement>(
+      "[data-slot=command-scroller]",
+    ) as HTMLElement;
+    Object.defineProperties(list, {
+      scrollHeight: { value: 500 },
+      clientHeight: { value: 200 },
+    });
+    fireEvent.scroll(list);
+    expect(list.dataset.more).toBe("");
+    list.scrollTop = 300;
+    fireEvent.scroll(list);
+    expect(list.dataset.more).toBeUndefined();
+    expect(list.dataset.scrolled).toBe("");
   });
 
   test("the dialog is named, takes focus, and Esc goes by level", async () => {
@@ -606,5 +623,30 @@ describe("Command Palette demo", () => {
     await key("Enter");
     expect(open()).toBe(false);
     expect(screen.getByRole("status").textContent).toBe("Chose “Calendar”.");
+  });
+});
+
+describe("Command Palette bar keys", () => {
+  const halves = () => [
+    ...document.querySelectorAll<HTMLElement>("[data-slot=command-bar] button"),
+  ];
+
+  test("a short line between the halves, and none with one half", async () => {
+    render(<Inline />);
+    const line = () =>
+      document.querySelector('[data-slot="command-bar-separator"]');
+    expect(line()).toBeNull();
+    await type("đà");
+    const [run, actions] = halves();
+    expect(line()?.previousElementSibling).toBe(run as Element);
+    expect(line()?.nextElementSibling).toBe(actions as Element);
+  });
+
+  test("a modified Enter, or no match, runs nothing", async () => {
+    render(<Inline />);
+    await key("Enter", { metaKey: true });
+    await type("zzz");
+    await key("Enter");
+    expect(ran).toEqual([]);
   });
 });

@@ -54,7 +54,6 @@ export function Preview({
             {title}
           </h2>
           <TabsList
-            variant="ghost"
             activateOnFocus
             aria-label={t.item.view}
             className={headerPill}

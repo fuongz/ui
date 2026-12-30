@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 
 const variants = {
   raised:
-    "h-6 min-w-6 rounded-[calc(var(--radius)*0.6)] border border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.195_-_0.085)_c_h)] bg-card pb-0.5 text-foreground shadow-[inset_0_-2px_0_0_oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.11_-_0.05)_c_h)] data-held:bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] data-held:pb-0 data-held:shadow-none motion-reduce:data-held:pb-0.5",
+    "h-6 min-w-6 rounded-[calc(var(--radius)*0.6)] border border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.195_-_0.085)_c_h)] bg-card pb-0.5 text-foreground shadow-[inset_0_-2px_0_0_oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.11_-_0.05)_c_h)] data-held:border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.395_-_0.185)_c_h)] data-held:bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] data-held:pb-0 data-held:shadow-none motion-reduce:data-held:pb-0.5",
   flat: "h-5 min-w-5 rounded-sm bg-muted text-muted-foreground data-held:bg-[oklch(from_var(--muted)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.24_-_0.12)_c_h)] data-held:text-foreground",
 };
 
@@ -27,7 +27,7 @@ function Kbd({
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex w-fit items-center justify-center gap-1 px-1.5 font-sans text-xs leading-none font-medium transition-[background-color,box-shadow,color,translate] duration-75 ease-out motion-reduce:transition-none data-held:translate-y-px motion-reduce:data-held:translate-y-0 forced-colors:data-held:bg-[Highlight] forced-colors:data-held:text-[HighlightText] forced-colors:data-held:[forced-color-adjust:none] [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex w-fit items-center justify-center gap-1 px-1.5 font-sans text-xs leading-none font-medium transition-[background-color,border-color,box-shadow,color,translate] duration-75 ease-out motion-reduce:transition-none data-held:translate-y-px motion-reduce:data-held:translate-y-0 forced-colors:data-held:bg-[Highlight] forced-colors:data-held:border-[Highlight] forced-colors:data-held:text-[HighlightText] forced-colors:data-held:[forced-color-adjust:none] [&_svg:not([class*='size-'])]:size-3",
         variants[variant],
         inButton,
         className,

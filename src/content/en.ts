@@ -348,7 +348,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "variant",
           type: '"default" | "line" | "ghost"',
           default: '"default"',
-          about: "A pill in a box, a line, or a pill without a box.",
+          about: "A raised key in a box, a line, or a flat pill without a box.",
         },
       ],
     },

@@ -160,6 +160,48 @@ describe("ThemeToggle", () => {
     expect(button().title).toBe("Theme: System");
   });
 
+  test("the icons turn the same way: one leaves as the next comes in", async () => {
+    render(<Store start="system" />);
+    const turns = () =>
+      [...button().querySelectorAll("svg")].map((svg) =>
+        [...svg.classList].find((name) => /^-?rotate-/.test(name)),
+      );
+    expect(turns()).toEqual(["rotate-0", "-rotate-90", "-rotate-90"]);
+    await press();
+    expect(turns()).toEqual(["rotate-90", "rotate-0", "-rotate-90"]);
+    await press();
+    expect(turns()).toEqual(["rotate-90", "rotate-90", "rotate-0"]);
+  });
+
+  test("the first known icon is there at once, later ones turn", async () => {
+    const turning = () =>
+      [...button().querySelectorAll("svg")].map((svg) =>
+        svg.getAttribute("class")?.includes("[transition:rotate"),
+      );
+    const painted = () =>
+      act(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => done(undefined)),
+            ),
+          ),
+      );
+    const known = render(<Store start="dark" />);
+    expect(turning()).toEqual([false, false, false]);
+    await painted();
+    expect(turning()).toEqual([true, true, true]);
+    known.unmount();
+
+    render(<Store start={undefined} />);
+    await painted();
+    expect(turning()).toEqual([false, false, false]);
+    await press();
+    expect(changes).toEqual(["system"]);
+    await painted();
+    expect(turning()).toEqual([true, true, true]);
+  });
+
   test("light and dark alone work, and show what system resolves to", async () => {
     os.dark = true;
     render(<Store start="system" modes={["light", "dark"]} />);
