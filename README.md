@@ -38,8 +38,9 @@ The output is `dist/client`: HTML, `404.html` and `r/*.json`.
    item that installing this one does not bring, say so in a comment with the
    `shadcn@latest add` command. A prop may let this site pass its own in place of
    a default (`demoProps` in `src/lib/demos.ts`).
-4. For usage code on the item page, add `usage/{name}/*.tsx`: whole files, as a
-   project that installed the item would write them.
+4. For usage code on the item page, add `usage/{name}/*.tsx`: short whole files,
+   one example each, as a project that installed the item would write them. With
+   more than one, head each in `examples` in `src/content/en.ts`.
 5. Run `bun run gate`, then look at the page.
 
 For an item with files, also describe its props in `props` in

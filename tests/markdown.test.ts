@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Block } from "#/lib/highlighted";
 import { fence, itemMarkdown, joinMarkdown } from "#/lib/markdown";
 import { items } from "#/lib/registry";
-import { props } from "../src/content/en";
+import { props, t } from "../src/content/en";
 
 const block = (label: string, code: string): Block => ({
   label,
@@ -82,7 +82,7 @@ describe("Markdown of an item page", () => {
       lists,
     );
     expect(markdown).toContain(
-      "## Inspired by\n\nThe division into parts is inspired by [coss ui](https://coss.com/ui) by [coss](https://coss.com). Thank you!\n",
+      "## Inspired by\n\nStructure inspired by [coss ui](https://coss.com/ui) by [coss](https://coss.com). Thank you!\n",
     );
   });
 
@@ -100,6 +100,30 @@ describe("Markdown of an item page", () => {
     expect(markdown).not.toContain("(MIT)");
   });
 
+  test("each example has a heading when there are several", async () => {
+    const paths = await Array.fromAsync(
+      new Bun.Glob("*/*.tsx").scan(`${import.meta.dir}/../usage`),
+    );
+    let several = 0;
+    for (const item of items) {
+      const usage = paths
+        .filter((path) => path.startsWith(`${item.name}/`))
+        .map((path) => block(path.slice(item.name.length + 1), "x\n"));
+      if (usage.length < 2) continue;
+      several++;
+      const lists = { usage, files: [] };
+      const markdown = joinMarkdown(
+        itemMarkdown(item, { ...lists, props: [] }),
+        lists,
+      );
+      for (const { label } of usage) {
+        expect(t.item.examples[label]).toBeTruthy();
+        expect(markdown).toContain(`### ${t.item.examples[label]}\n\n`);
+      }
+    }
+    expect(several).toBeGreaterThan(0);
+  });
+
   test("only live-keys carries the macOS note, after its text", () => {
     const lists = { usage: [], files: [] };
     const note = props["live-keys"]?.[0]?.note as string;
@@ -114,7 +138,7 @@ describe("Markdown of an item page", () => {
         item.name === "live-keys" ? 1 : 0,
       );
       if (item.name === "live-keys")
-        expect(markdown).toContain(`stay still.\n\n${note}\n\n`);
+        expect(markdown).toContain(`don’t move.\n\n${note}\n\n`);
     }
   });
 

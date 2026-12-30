@@ -72,7 +72,9 @@ export function itemMarkdown(
   const code = (list: keyof Lists, blocks: Block[], heading: string) => {
     for (const [index, { label, code }] of blocks.entries()) {
       const { open, close } = fence(label, code);
-      parts.push(`${heading} ${label}\n\n${open}`, [list, index], close);
+      const example = list === "usage" && blocks.length > 1;
+      const title = example ? t.item.examples[label] : label;
+      parts.push(`${heading} ${title}\n\n${open}`, [list, index], close);
     }
   };
   const install = t.item.manual;

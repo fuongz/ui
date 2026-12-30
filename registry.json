@@ -7,7 +7,7 @@
       "name": "phake-theme",
       "type": "registry:theme",
       "title": "Phake Theme",
-      "description": "Neutral color tokens with light and dark modes.",
+      "description": "Neutral colors for light and dark mode.",
       "cssVars": {
         "light": {
           "background": "oklch(1 0 0)",
@@ -93,7 +93,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "The shadcn button as a keycap. It presses down and shows shortcuts.",
+      "description": "Presses down like a real key and can show its shortcut.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
       "registryDependencies": [
         "https://ui.phake.app/r/spinner.json",
@@ -121,7 +121,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "The shadcn spinner, with snake, split and wave variants.",
+      "description": "Four loading animations to pick from.",
       "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "cn"],
       "files": [
         {
@@ -170,7 +170,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "The shadcn keyboard key, raised on its own and flat inside a button.",
+      "description": "A keyboard key, raised on its own and flat inside a button.",
       "dependencies": ["cn"],
       "files": [
         {
@@ -194,7 +194,7 @@
       "name": "live-keys",
       "type": "registry:ui",
       "title": "Live Keys",
-      "description": "Holds each Kbd down while its key is pressed.",
+      "description": "Keys on the page go down when you press them.",
       "registryDependencies": ["https://ui.phake.app/r/kbd.json"],
       "files": [
         {
@@ -207,7 +207,7 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme Toggle",
-      "description": "A theme button. The new theme spreads from it in a circle.",
+      "description": "Changes the theme in a circle that grows from the button.",
       "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "cn"],
       "registryDependencies": ["https://ui.phake.app/r/button.json"],
       "files": [
@@ -233,7 +233,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "The shadcn tabs with a marker that slides to the chosen tab.",
+      "description": "Tabs with a marker that slides to the one you pick.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
       "files": [
         {
@@ -257,7 +257,7 @@
       "name": "frame",
       "type": "registry:ui",
       "title": "Frame",
-      "description": "A gray shell that holds panels, with a header and a footer.",
+      "description": "A gray box around your panels, with a header and a footer.",
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         {

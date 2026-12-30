@@ -1,7 +1,6 @@
 import pages from "virtual:highlighted";
 import keyGlyphs from "@fontsource-variable/inter/files/inter-extra-wght-normal.woff2?url";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { CodeBlock } from "#/components/site/code-block";
 import { CommandBlock } from "#/components/site/command-block";
 import { useCopyForAI } from "#/components/site/copy-for-ai";
 import { CreditLine } from "#/components/site/credit-line";
@@ -14,6 +13,7 @@ import { Preview } from "#/components/site/preview";
 import { PropList } from "#/components/site/prop-list";
 import { Toc } from "#/components/site/toc";
 import { TokenList } from "#/components/site/token-list";
+import { UsageList } from "#/components/site/usage-list";
 import { t } from "#/content/en";
 import { shownCredits } from "#/lib/credits";
 import { demoProps, getDemo } from "#/lib/demos";
@@ -107,9 +107,7 @@ function ItemPage() {
     blocks.usage.length > 0 && {
       id: "usage",
       title: t.item.usage,
-      content: blocks.usage.map((block) => (
-        <CodeBlock key={block.label} block={block} what={block.label} />
-      )),
+      content: <UsageList blocks={blocks.usage} />,
     },
     blocks.props.length > 0 && {
       id: "props",

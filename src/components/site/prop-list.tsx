@@ -17,7 +17,7 @@ export function PropList({ docs }: { docs: ExportDoc[] }) {
     <div className="@container space-y-8">
       {docs.map(({ name, about, note, inherits, props }) => (
         <div key={name} className="space-y-2">
-          <h3 className="font-mono text-sm font-medium wrap-anywhere">
+          <h3 className="code-name font-mono text-sm font-medium wrap-anywhere">
             {name}
           </h3>
           {about && <p className="text-sm text-pretty">{about}</p>}

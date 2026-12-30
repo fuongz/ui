@@ -51,7 +51,7 @@ function apply() {
   document.documentElement.dataset.themeMode = mode;
 }
 
-// Changes the page before it returns, so the circle has something to reveal.
+// The page must be updated by the time this returns, or there is no circle.
 function setTheme(mode: ThemeMode) {
   localStorage.setItem("theme", mode);
   apply();

@@ -8,8 +8,7 @@ const systemDark = () => matchMedia("(prefers-color-scheme: dark)");
 
 const read = () => (localStorage.getItem("theme") ?? "system") as ThemeMode;
 
-// Do the same in a <head> script before first paint. Set
-// <html data-theme-mode> too, and the button has the right icon from the start.
+// Run the same code in a <head> script, so the first paint is already right.
 function apply() {
   const mode = read();
   const dark = mode === "dark" || (mode === "system" && systemDark().matches);
@@ -17,7 +16,7 @@ function apply() {
   document.documentElement.dataset.themeMode = mode;
 }
 
-// Change the page before this returns, so the circle has something to reveal.
+// The page must be updated by the time this returns, or there is no circle.
 function setTheme(mode: ThemeMode) {
   localStorage.setItem("theme", mode);
   apply();

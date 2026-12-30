@@ -67,6 +67,13 @@
   .dark .highlighted span {
     color: var(--shiki-dark);
   }
+  /* A name in running text, in the themes' color for a function. */
+  .code-name {
+    color: #6639ba;
+  }
+  .dark .code-name {
+    color: #d2a8ff;
+  }
 
   .code {
     /* The panel's color. Opaque on the line numbers, which code scrolls

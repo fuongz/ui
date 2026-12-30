@@ -40,8 +40,7 @@ export const t = {
     packages: "package command",
     preview: "preview code",
     doneMessage: (what: string) => `Copied ${what}.`,
-    failedMessage:
-      "Could not copy. The code is selected, so press your copy shortcut.",
+    failedMessage: "Couldn’t copy. The code is selected, so copy it by hand.",
   },
   collapse: {
     more: (lines: number) => `Show all ${lines} lines`,
@@ -59,7 +58,7 @@ export const t = {
     emptyTitle: "No components yet.",
     emptyHint: "The theme is ready to install.",
     done: "Done.",
-    keysHint: "Press these keys on your keyboard to see them go down.",
+    keysHint: "Press these on your keyboard.",
     // It changes the whole site's theme; the header's button is "Theme".
     themeDemo: (mode?: "system" | "light" | "dark") =>
       mode
@@ -68,15 +67,16 @@ export const t = {
   },
   installation: {
     title: "Installation · phake",
-    description: "Install any item with one shadcn command.",
+    description: "Install any component with one shadcn command.",
     // A soft hyphen: with large text on a narrow screen it breaks here.
     heading: "Instal\u00adlation",
-    add: "Add an item",
-    addHint: "Start with the theme. Each item’s page has its own command.",
+    add: "Add a component",
+    addHint:
+      "Install the theme first. Each component’s page has its own command.",
     themeLink: "About the theme",
     names: "Use short names",
     namesHint:
-      "Optional. Merge this into your project’s components.json to write @phake/button in place of the full address.",
+      "Optional. Add this to components.json, then install with @phake/button instead of the full URL.",
   },
   item: {
     titleSuffix: "phake",
@@ -87,19 +87,35 @@ export const t = {
       cli: "CLI",
       manual: "Manual",
       packages: "Install the packages.",
-      requires: "Install these too, each by its Manual tab.",
+      requires: "Install these components too.",
       css: "Add this CSS to your global stylesheet.",
       files: (count: number) =>
         plural.select(count) === "one"
-          ? "Add this file to your project."
-          : "Add these files to your project.",
-      paths: "Change the import paths to match your project’s aliases.",
+          ? "Copy this file into your project."
+          : "Copy these files into your project.",
+      paths: "Update the import paths to match your project.",
     },
     preview: "Preview",
     code: "Code",
     view: "View",
     usage: "Usage",
-    payload: "JSON payload",
+    // Heads each example when an item has more than one, by file in usage/.
+    examples: {
+      "basic-button.tsx": "Basic",
+      "link-button.tsx": "As a link",
+      "processing-button.tsx": "Loading",
+      "shortcut-button.tsx": "With a shortcut",
+      "command-menu.tsx": "Basic",
+      "open-with-cmd-k.tsx": "Open with ⌘K",
+      "basic-frame.tsx": "Basic",
+      "list-frame.tsx": "With a list",
+      "basic-tabs.tsx": "Basic",
+      "ghost-tabs.tsx": "Ghost",
+      "vertical-tabs.tsx": "Vertical",
+      "next-themes.tsx": "With next-themes",
+      "own-store.tsx": "With your own store",
+    } as Record<string, string>,
+    payload: "Registry JSON",
     props: "Props",
     prop: {
       name: "Prop",
@@ -116,7 +132,7 @@ export const t = {
       // Ends the button's name and the "Copied …" message.
       what: "as Markdown",
       failed:
-        "Could not copy. The Markdown is selected below, so press your copy shortcut.",
+        "Couldn’t copy. The Markdown is selected below, so copy it by hand.",
       field: "Page as Markdown",
       close: "Close",
       page: "Page",
@@ -125,7 +141,7 @@ export const t = {
       title: "Inspired by",
       based: "Based on",
       inspired: {
-        parts: "The division into parts is inspired by",
+        parts: "Structure inspired by",
         launcher: "Floating bar and submenus inspired by",
       },
       adapted: (parts: string[]) =>
@@ -161,9 +177,9 @@ export const t = {
   },
   notFound: {
     title: "Not found · phake",
-    description: "This page does not exist.",
+    description: "This page doesn’t exist.",
     heading: "404",
-    body: "There is nothing at this address.",
+    body: "This page doesn’t exist.",
     back: "Back home",
   },
 };
@@ -194,39 +210,39 @@ export const props: Record<string, ExportDoc[]> = {
   button: [
     {
       name: "Button",
-      inherits: "Also takes every prop of the Base UI Button.",
+      inherits: "Takes all Base UI Button props.",
       props: [
         {
           name: "variant",
           type: '"default" | "outline" | "secondary" | "ghost" | "destructive" | "link"',
           default: '"default"',
-          about:
-            "Its look. Default, outline, secondary and destructive are keycaps.",
+          about: "Button style.",
         },
         {
           name: "size",
           type: '"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"',
           default: '"default"',
-          about: "Its size. The icon sizes are square until they show a key.",
+          about:
+            "Button size. Use the icon sizes for a button with only an icon.",
         },
         {
           name: "processing",
           type: "boolean",
           about:
-            "Shows a spinner and ignores presses; focus stays. The button announces nothing itself: announce the result yourself, for example in a status region.",
+            "Shows a spinner and blocks presses. Screen readers aren’t told, so announce the result yourself.",
         },
         {
           name: "kbd",
           type: "ReactNode",
           about:
-            "A shortcut shown as a key, one key per array entry. It binds no keys; if your app binds it, also set aria-keyshortcuts.",
+            "Shows a shortcut, such as ['⌘', 'K']. Your app handles the key press and sets aria-keyshortcuts.",
         },
       ],
     },
     {
       name: "buttonVariants",
       about:
-        "A function: it takes variant, size and className and returns the classes, to style a link as a button.",
+        "Returns the button’s classes. Use it to style a link as a button.",
       props: [],
     },
   ],
@@ -234,19 +250,19 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "Spinner",
       inherits:
-        "Also takes every attribute of <svg>. Its name is “Loading”; change it with aria-label.",
+        "Takes all <svg> props. Screen readers say “Loading”; change it with aria-label.",
       props: [
         {
           name: "variant",
           type: '"default" | "snake" | "split" | "wave"',
           default: '"default"',
-          about: "The animation. With reduced motion, it pulses instead.",
+          about: "Animation style. It only pulses when reduced motion is on.",
         },
         {
           name: "strokeWidth",
           type: "number",
           default: "2",
-          about: "Line width in a 24px box, for default and snake.",
+          about: "Line thickness. Only for default and snake.",
         },
       ],
     },
@@ -254,20 +270,20 @@ export const props: Record<string, ExportDoc[]> = {
   kbd: [
     {
       name: "Kbd",
-      inherits: "Also takes every attribute of <kbd>.",
+      inherits: "Takes all <kbd> props.",
       props: [
         {
           name: "variant",
           type: '"raised" | "flat"',
           default: '"raised"',
-          about: "Raised like a key, or flat and quiet.",
+          about: "Raised like a real key, or flat.",
         },
       ],
     },
     {
       name: "KbdGroup",
-      about: "Holds the keys of one shortcut or sequence.",
-      inherits: "Takes the attributes of a <div> and renders a <kbd>.",
+      about: "Groups the keys of one shortcut.",
+      inherits: "Takes all <div> props but renders a <kbd>.",
       props: [],
     },
   ],
@@ -275,8 +291,8 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "LiveKeys",
       about:
-        "Takes no props. Mount it once. It reads the text of each Kbd, one key each; set data-key on a Kbd when its text is not the key name. Keys in a disabled button stay still.",
-      note: "In a field, keys move only while ⌘ or Ctrl is held. macOS does not report another key’s release while ⌘ is held, so that key stays down until you release ⌘.",
+        "Add it once, anywhere in your app. Every Kbd then goes down with its key. If a Kbd’s text isn’t the key’s name, set data-key. Keys in disabled buttons don’t move.",
+      note: "While you type in a field, keys only move with ⌘ or Ctrl held. On macOS, a key pressed with ⌘ stays down until you release ⌘.",
       props: [],
     },
   ],
@@ -284,45 +300,45 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "Tabs",
       inherits:
-        "Also takes the other props of the Base UI Tabs root, such as value, defaultValue and onValueChange.",
-      note: "The marker starts to slide after the first choice by click or key. Until then, a value set in code, such as a stored one, is simply there.",
+        "Takes all Base UI Tabs props, such as defaultValue and onValueChange.",
+      note: "The marker starts sliding once someone picks a tab. Before that, a value set in code shows without animation.",
       props: [
         {
           name: "orientation",
           type: '"horizontal" | "vertical"',
           default: '"horizontal"',
-          about: "Which way the tabs run, and which arrow keys move.",
+          about:
+            "Direction of the tabs, and which arrow keys move between them.",
         },
       ],
     },
     {
       name: "TabsList",
       inherits:
-        "Also takes the other props of the Base UI Tabs list. Set activateOnFocus to choose a tab as the arrow keys reach it.",
-      note: "The ghost pill suits the page. On a gray surface, color it from the list, for example with *:data-[slot=tabs-indicator]:bg-background.",
+        "Takes all Base UI Tabs List props. Set activateOnFocus to switch tabs as the arrow keys move.",
+      note: "On a gray background, recolor the ghost pill, for example with *:data-[slot=tabs-indicator]:bg-background.",
       props: [
         {
           name: "variant",
           type: '"default" | "line" | "ghost"',
           default: '"default"',
-          about:
-            "A pill in a box, a line along the chosen tab, or a pill with no box.",
+          about: "A pill in a box, a line, or a pill without a box.",
         },
       ],
     },
     {
       name: "TabsTrigger",
-      inherits: "Takes the props of the Base UI Tabs tab.",
+      inherits: "Takes all Base UI Tab props.",
       props: [],
     },
     {
       name: "TabsContent",
-      inherits: "Takes the props of the Base UI Tabs panel.",
+      inherits: "Takes all Base UI Tabs Panel props.",
       props: [],
     },
     {
       name: "tabsListVariants",
-      about: "A function: it takes variant and returns the list’s classes.",
+      about: "Returns the list’s classes for a variant.",
       props: [],
     },
   ],
@@ -330,43 +346,38 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "Frame",
       about:
-        "The gray shell. Its corners follow --radius; set --frame-radius to change one frame.",
-      inherits:
-        "Takes the attributes of a <div>. Set render to change the element.",
+        "The gray outer box. Its corners follow --radius, or --frame-radius if you set it.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
     {
       name: "FrameHeader",
-      about: "The first row, on the gray.",
-      inherits:
-        "Takes the attributes of a <div>. Set render to change the element.",
+      about: "The top row.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
     {
       name: "FrameTitle",
-      inherits:
-        "Takes the attributes of a <div>. Set render to the heading level your page needs.",
+      inherits: "Takes all <div> props. Use render to make it a heading.",
       props: [],
     },
     {
       name: "FrameDescription",
-      inherits:
-        "Takes the attributes of a <p>. Set render to change the element.",
+      inherits: "Takes all <p> props.",
       props: [],
     },
     {
       name: "FramePanel",
-      about: "A panel in the page’s color. Several stack with a small gap.",
-      note: "It has padding of its own; pass p-0 for rows or code that reach its edges.",
-      inherits:
-        "Takes the attributes of a <div>. Set render to change the element.",
+      about:
+        "An inner panel in your page’s background color. Use as many as you need.",
+      note: "Set p-0 if your content should reach the edges.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
     {
       name: "FrameFooter",
-      about: "The last row, on the gray.",
-      inherits:
-        "Takes the attributes of a <div>. Set render to change the element.",
+      about: "The bottom row.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
   ],
@@ -374,70 +385,71 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "ThemeToggle",
       inherits:
-        "Also takes the other props of Button, except value, defaultValue and children.",
+        "Takes all Button props except value, defaultValue and children.",
       props: [
         {
           name: "value",
           type: "string | undefined",
           required: true,
           about:
-            "The current mode: system, light or dark. Pass undefined until you know it.",
+            "Current mode: system, light or dark. Pass undefined until you know it.",
         },
         {
           name: "onValueChange",
           type: `(value: ${mode}) => void`,
           required: true,
-          about: "Gets the next mode on each press.",
+          about: "Called with the next mode on each press.",
         },
         {
           name: "modes",
           type: `readonly (${mode})[]`,
           default: '["system", "light", "dark"]',
-          about: "The modes a press steps through, in order.",
+          about: "Modes to cycle through, in order.",
         },
         {
           name: "getLabel",
           type: `(value: ${mode} | undefined) => string`,
           default: "defaultLabel",
           about:
-            "The button’s name and tooltip. By default it reads like “Theme: System”.",
+            "Returns the button’s name and tooltip, such as “Theme: System”.",
         },
         {
           name: "variant",
           type: "as on Button",
           default: '"outline"',
-          about: "The button’s look.",
+          about: "Button style.",
         },
         {
           name: "size",
           type: "as on Button",
           default: '"icon"',
-          about: "The button’s size.",
+          about: "Button size.",
         },
       ],
     },
     {
       name: "spreadTheme",
       about:
-        "A function for your own theme control. It spreads the change from an element; with reduced motion or no support it changes at once.",
+        "Plays the circle animation from your own theme control. Where the browser can’t, or reduced motion is on, the theme just changes.",
       props: [
         {
           name: "origin",
           type: "Element",
           required: true,
-          about: "The circle starts at its middle.",
+          about: "The circle grows from this element.",
         },
         {
           name: "apply",
           type: "() => void",
           required: true,
-          about: "Changes the theme before it returns.",
+          about:
+            "Changes the theme. The page must be updated by the time it returns.",
         },
         {
           name: "spread",
           type: "boolean",
           default: "true",
-          about: "Set false to change the theme with no circle.",
+          about: "Set false to skip the animation.",
         },
       ],
     },
