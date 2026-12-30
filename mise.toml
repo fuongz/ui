@@ -4,11 +4,7 @@ node = "26.15.1"
 
 [tasks.registry]
 description = "Generate token CSS and /r/*.json payloads from registry.json"
-run = [
-  "rm -rf public/r",
-  "bun scripts/theme-css.ts",
-  "bun run shadcn build --output public/r",
-]
+run = "bun run registry"
 
 [tasks.dev]
 description = "Run the dev server on port 3210"
@@ -17,8 +13,7 @@ run = "bun run vite dev"
 
 [tasks.build]
 description = "Static build into dist/client"
-depends = ["registry"]
-run = "bun run vite build"
+run = "bun run build"
 
 [tasks.preview]
 description = "Build, then serve it with wrangler on port 3210"
@@ -49,7 +44,3 @@ run = "bun test"
 [tasks.gate]
 description = "build, lint, typecheck; stops at the first failure"
 run = ["mise run build", "mise run lint", "mise run typecheck"]
-
-[tasks.deploy]
-description = "Run the gate, then deploy to Cloudflare"
-run = ["mise run gate", "bun run wrangler deploy"]

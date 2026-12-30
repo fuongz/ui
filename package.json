@@ -5,16 +5,17 @@
   "imports": {
     "#/*": "./src/*"
   },
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "mise run dev",
-    "build": "mise run build",
+    "registry": "rm -rf public/r && bun scripts/theme-css.ts && shadcn build --output public/r",
+    "build": "bun run registry && vite build",
     "preview": "mise run preview",
     "lint": "mise run lint",
     "format": "mise run format",
     "typecheck": "mise run typecheck",
     "gate": "mise run gate",
-    "test": "mise run test",
-    "deploy": "mise run deploy"
+    "test": "mise run test"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

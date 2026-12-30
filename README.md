@@ -95,10 +95,10 @@ own narrow forms so that each character takes one column;
 
 Cloudflare Workers static assets, configured in `wrangler.jsonc`.
 
-1. Check that `bun run wrangler whoami` shows your personal account.
-2. `bun run deploy` runs the gate, then `wrangler deploy`.
-
-Deploying attaches the `ui.phake.app` domain to the `phake-ui` Worker.
+Pushing to `main` deploys: Cloudflare runs `bun run build`, then `wrangler deploy`,
+which puts it on `ui.phake.app`. Its build machine has no mise, so `registry` and
+`build` are plain package scripts, and `packageManager` in `package.json` pins the
+same Bun as `mise.toml`. Run the gate before you push.
 
 Pages are static files. Only `/r/*` runs code, `worker/index.ts`, so that Workers
 Logs shows which payloads are asked for. Page views go to the analytics in
