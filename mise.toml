@@ -35,7 +35,11 @@ run = "bun run biome check --write"
 
 [tasks.typecheck]
 description = "tsc (build first, it generates routeTree.gen.ts)"
-run = "bun run tsc --noEmit"
+run = [
+  "bun run tsc --noEmit",
+  "bun run wrangler types worker/env.d.ts",
+  "bun run tsc --noEmit -p worker",
+]
 
 [tasks.test]
 description = "Component tests; pass a name to run one component"

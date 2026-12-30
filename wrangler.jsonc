@@ -4,12 +4,16 @@
   // The owner's own account, so a deploy cannot land in another one.
   "account_id": "4db494888d9a82bbe3df140e2e1a7676",
   "compatibility_date": "2026-12-17",
-  // Static assets only: no `main`, so no Worker code runs.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist/client",
+    "binding": "ASSETS",
+    // Payloads go through the Worker, to be logged. Pages stay static.
+    "run_worker_first": ["/r/*"],
     "not_found_handling": "404-page",
     // Pages are dir/index.html and links have no trailing slash.
     "html_handling": "drop-trailing-slash"
   },
+  "observability": { "enabled": true, "traces": { "enabled": true } },
   "routes": [{ "pattern": "ui.phake.app", "custom_domain": true }]
 }

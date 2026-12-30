@@ -99,3 +99,7 @@ Cloudflare Workers static assets, configured in `wrangler.jsonc`.
 2. `bun run deploy` runs the gate, then `wrangler deploy`.
 
 Deploying attaches the `ui.phake.app` domain to the `phake-ui` Worker.
+
+Pages are static files. Only `/r/*` runs code, `worker/index.ts`, so that Workers
+Logs shows which payloads are asked for. Page views go to the analytics in
+`src/lib/analytics.ts`, on the live site only.

@@ -9,7 +9,8 @@
       "!**/.wrangler",
       "!public/r",
       "!src/routeTree.gen.ts",
-      "!src/styles/theme.generated.css"
+      "!src/styles/theme.generated.css",
+      "!worker/env.d.ts"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
