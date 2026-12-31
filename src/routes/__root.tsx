@@ -14,7 +14,7 @@ import { Header } from "#/components/site/header";
 import { NotFound } from "#/components/site/not-found";
 import { t } from "#/content/en";
 import { ANALYTICS } from "#/lib/analytics";
-import { THEME_INIT_SCRIPT } from "#/lib/theme";
+import { THEME_INIT_SCRIPT, ThemeSync } from "#/lib/theme";
 import { LiveKeys } from "#/registry/ui/live-keys";
 import appCss from "#/styles/app.css?url";
 
@@ -95,6 +95,7 @@ function Document({ children }: { children: ReactNode }) {
         </div>
         <Footer />
         <LiveKeys />
+        <ThemeSync />
         <Scripts />
       </body>
     </html>

@@ -24,13 +24,19 @@ function setTheme(mode: ThemeMode) {
 }
 
 function subscribe(listener: () => void) {
-  const follow = () => apply();
+  // The system or another tab changed the theme.
+  const follow = () => {
+    apply();
+    listener();
+  };
   apply();
   listeners.add(listener);
   systemDark().addEventListener("change", follow);
+  window.addEventListener("storage", follow);
   return () => {
     listeners.delete(listener);
     systemDark().removeEventListener("change", follow);
+    window.removeEventListener("storage", follow);
   };
 }
 
