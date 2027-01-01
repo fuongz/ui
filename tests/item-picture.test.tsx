@@ -16,6 +16,7 @@ describe("ItemShowcase", () => {
       "frame",
       "accordion",
       "command-palette",
+      "edited-files",
       "not-made-yet",
     ]) {
       const showcase = show(name);

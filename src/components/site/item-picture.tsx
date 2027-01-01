@@ -1,4 +1,5 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
+import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import { cn } from "cn";
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
@@ -253,6 +254,43 @@ function Rows() {
   );
 }
 
+// A still card: its title and two closed rows, each with its key up.
+function Edited() {
+  const { title, rows } = t.demo.editedFiles;
+  return (
+    <Frame className="w-52 max-w-full bg-foreground/5 dark:bg-muted">
+      <FrameHeader className="text-sm font-medium">{title}</FrameHeader>
+      <FramePanel className="divide-y p-0 text-sm">
+        {rows.map((row) => (
+          <div key={row.name} className="flex h-9 items-center gap-3 px-3">
+            <Icon
+              icon={File01Icon}
+              className={cn(
+                "size-4 shrink-0",
+                row.name.endsWith(".tsx")
+                  ? "text-(--file-icon-cyan)"
+                  : "text-(--file-icon-blue)",
+              )}
+            />
+            <span className="min-w-0 flex-1 truncate">{row.name}</span>
+            <span className="tabular-nums">
+              <span className="text-emerald-800 dark:text-emerald-400">
+                {row.added}
+              </span>{" "}
+              <span className="text-rose-700 dark:text-rose-400">
+                {row.removed}
+              </span>
+            </span>
+            <Kbd data-key="" className="size-6 px-0 text-muted-foreground">
+              <Icon icon={ArrowDown01Icon} className="size-4" />
+            </Kbd>
+          </div>
+        ))}
+      </FramePanel>
+    </Frame>
+  );
+}
+
 // A still palette: the field, the highlighted row and one below it.
 function Palette() {
   return (
@@ -312,6 +350,7 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   tabs: { content: <Settings /> },
   frame: { content: <Parts />, hidden: true },
   accordion: { content: <Rows />, hidden: true },
+  "edited-files": { content: <Edited />, hidden: true },
   "command-palette": { content: <Palette />, hidden: true },
 };
 

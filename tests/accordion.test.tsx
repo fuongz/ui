@@ -42,6 +42,19 @@ describe("Accordion", () => {
     expect(open()).toEqual([]);
   });
 
+  test("takes the heading level of the page around it", () => {
+    render(
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger headingLevel={4}>A</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const heading = screen.getByRole("heading", { level: 4 });
+    expect(heading.getAttribute("data-slot")).toBe("accordion-header");
+    expect(heading.firstElementChild).toBe(button("A"));
+  });
+
   test("one row at a time, or several with multiple", async () => {
     const { unmount } = show();
     await press("One");

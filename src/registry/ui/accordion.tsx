@@ -61,15 +61,23 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 function AccordionTrigger({
   className,
   children,
+  headingLevel = 3,
   ...props
-}: AccordionPrimitive.Trigger.Props) {
+}: AccordionPrimitive.Trigger.Props & {
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+}) {
+  const Heading = `h${headingLevel}` as const;
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header
+      data-slot="accordion-header"
+      className="flex"
+      render={(heading) => <Heading {...heading} />}
+    >
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
           "group/accordion-trigger flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2.5 text-start text-sm font-medium wrap-anywhere outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-          "[[data-slot=accordion-item]:first-child>h3>&]:rounded-t-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))] [[data-slot=accordion-item]:last-child>h3>&]:not-aria-expanded:rounded-b-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))]",
+          "[[data-slot=accordion-item]:first-child>[data-slot=accordion-header]>&]:rounded-t-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))] [[data-slot=accordion-item]:last-child>[data-slot=accordion-header]>&]:not-aria-expanded:rounded-b-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))]",
           className,
         )}
         {...props}

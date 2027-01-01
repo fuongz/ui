@@ -142,6 +142,8 @@ export const t = {
       "vertical-tabs.tsx": "Vertical",
       "basic-accordion.tsx": "Basic",
       "multiple-accordion.tsx": "Several open",
+      "basic-edited-files.tsx": "Basic",
+      "rows-edited-files.tsx": "In your own accordion",
       "next-themes.tsx": "With next-themes",
       "own-store.tsx": "With your own store",
     } as Record<string, string>,
@@ -201,6 +203,13 @@ export const t = {
     },
     accordion: { rows: ["Shipping", "Returns"] },
     frame: { header: "Header", panel: "Panel" },
+    editedFiles: {
+      title: "2 files edited",
+      rows: [
+        { name: "button.tsx", added: "+3", removed: "−2" },
+        { name: "theme.ts", added: "+12", removed: "" },
+      ],
+    },
     palette: { search: "Search", rows: ["Calendar", "Search emoji"] },
     tabs: {
       settings: "Settings",
@@ -401,9 +410,16 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "AccordionTrigger",
-      about: "The row’s button, inside an <h3>. It adds the chevron.",
+      about: "The row’s button, inside a heading. It adds the chevron.",
       inherits: "Takes all Base UI Accordion Trigger props.",
-      props: [],
+      props: [
+        {
+          name: "headingLevel",
+          type: "2 | 3 | 4 | 5 | 6",
+          default: "3",
+          about: "Level of the heading. Match your page’s outline.",
+        },
+      ],
     },
     {
       name: "AccordionContent",
@@ -754,6 +770,135 @@ export const props: Record<string, ExportDoc[]> = {
           default: '"Actions"',
           about: "Label of the button that opens a submenu.",
         },
+      ],
+    },
+  ],
+  "edited-files": [
+    {
+      name: "EditedFiles",
+      inherits: "Takes all <section> props.",
+      about: "The files one change touched. An empty list draws nothing.",
+      note: "numbered: the line numbers are the file’s own. partial: only part of the change is known. cut: you sent only the start of a long patch. The diff viewer loads with the first open row.",
+      props: [
+        {
+          name: "files",
+          type: "readonly F[]",
+          required: true,
+          about:
+            "One per file: path, op, added and removed, with optional id, previousPath, rev and busy. busy shows a spinner. previousPath shows a rename or move. Null counts mean unknown, not 0.",
+        },
+        {
+          name: "loadDiff",
+          type: "LoadDiff<F> | null",
+          required: true,
+          about:
+            "Called when a row opens. Return { patch, numbered, partial, cut }. Pass null while you are not ready; the placeholder stays. A rejection shows Try again.",
+        },
+        {
+          name: "renderActions",
+          type: "(file: F, diff: EditedFileDiff) => ReactNode",
+          about:
+            "Buttons in the top corner of an open diff, or after its note when there is no diff.",
+        },
+        {
+          name: "colorMode",
+          type: '"light" | "dark" | "system"',
+          about:
+            "Colors of the diff. Leave it out to follow your app’s dark variant; “system” follows the device.",
+        },
+        {
+          name: "initialCount",
+          type: "number",
+          default: "3",
+          about: "Rows shown before “Show N more files”.",
+        },
+        {
+          name: "headingLevel",
+          type: "2 | 3 | 4 | 5",
+          default: "3",
+          about: "Level of the title. Row headings are one level lower.",
+        },
+      ],
+    },
+    {
+      name: "EditedFilesItem",
+      inherits: "Takes all Base UI Accordion Item props, such as disabled.",
+      about: "One file, for your own list. Put it in a ul inside an Accordion.",
+      props: [
+        {
+          name: "file",
+          type: "F",
+          required: true,
+          about:
+            "Change its rev after each edit, so an open row reads the diff again.",
+        },
+        {
+          name: "loadDiff",
+          type: "LoadDiff<F> | null",
+          required: true,
+          about: "As on EditedFiles.",
+        },
+        {
+          name: "renderActions",
+          type: "(file: F, diff: EditedFileDiff) => ReactNode",
+          about: "As on EditedFiles.",
+        },
+        {
+          name: "colorMode",
+          type: '"light" | "dark" | "system"',
+          about: "As on EditedFiles.",
+        },
+        {
+          name: "headingLevel",
+          type: "2 | 3 | 4 | 5 | 6",
+          default: "3",
+          about: "Level of the row’s heading.",
+        },
+      ],
+    },
+    {
+      name: "diffPaths",
+      about:
+        "Splits a renamed path’s two sides into parts and marks the ones that changed, as the tooltip does.",
+      props: [
+        {
+          name: "from",
+          type: "string",
+          required: true,
+          about: "The old path.",
+        },
+        { name: "to", type: "string", required: true, about: "The new path." },
+      ],
+    },
+    {
+      name: "ChangeCounts",
+      about: "+3 −2. A side that is 0 is left out.",
+      props: [
+        {
+          name: "added",
+          type: "number",
+          required: true,
+          about: "Lines added.",
+        },
+        {
+          name: "removed",
+          type: "number",
+          required: true,
+          about: "Lines removed.",
+        },
+      ],
+    },
+    {
+      name: "FileTypeIcon",
+      about: "A colored icon by file name. Screen readers skip it.",
+      props: [
+        {
+          name: "path",
+          type: "string",
+          required: true,
+          about: "A file name or path.",
+        },
+        { name: "className", type: "string", about: "Sets the size." },
       ],
     },
   ],

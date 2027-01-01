@@ -340,6 +340,61 @@
           }
         ]
       }
+    },
+    {
+      "name": "edited-files",
+      "type": "registry:ui",
+      "title": "Edited Files",
+      "description": "The files a change touched, each row opening to its diff.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@pierre/diffs@1.7.3",
+        "@pierre/trees@1.5.0",
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://ui.phake.app/r/accordion.json",
+        "https://ui.phake.app/r/button.json",
+        "https://ui.phake.app/r/frame.json",
+        "https://ui.phake.app/r/spinner.json"
+      ],
+      "files": [
+        { "path": "src/registry/ui/edited-files.tsx", "type": "registry:ui" }
+      ],
+      "cssVars": {
+        "light": {
+          "file-icon-gray": "oklch(0.55 0 0)",
+          "file-icon-red": "oklch(0.54 0.2 25)",
+          "file-icon-vermilion": "oklch(0.58 0.162 45)",
+          "file-icon-orange": "oklch(0.6 0.131 65)",
+          "file-icon-yellow": "oklch(0.6 0.12 90)",
+          "file-icon-green": "oklch(0.55 0.14 150)",
+          "file-icon-teal": "oklch(0.55 0.093 190)",
+          "file-icon-cyan": "oklch(0.57 0.098 215)",
+          "file-icon-blue": "oklch(0.53 0.17 255)",
+          "file-icon-indigo": "oklch(0.5 0.2 280)",
+          "file-icon-purple": "oklch(0.52 0.2 305)",
+          "file-icon-pink": "oklch(0.55 0.2 350)",
+          "file-icon-mauve": "oklch(0.5 0.05 320)"
+        },
+        "dark": {
+          "file-icon-gray": "oklch(0.7 0 0)",
+          "file-icon-red": "oklch(0.72 0.16 25)",
+          "file-icon-vermilion": "oklch(0.74 0.14 45)",
+          "file-icon-orange": "oklch(0.78 0.13 65)",
+          "file-icon-yellow": "oklch(0.82 0.13 90)",
+          "file-icon-green": "oklch(0.75 0.15 150)",
+          "file-icon-teal": "oklch(0.75 0.1 190)",
+          "file-icon-cyan": "oklch(0.76 0.1 215)",
+          "file-icon-blue": "oklch(0.72 0.14 255)",
+          "file-icon-indigo": "oklch(0.7 0.157 280)",
+          "file-icon-purple": "oklch(0.72 0.16 305)",
+          "file-icon-pink": "oklch(0.74 0.15 350)",
+          "file-icon-mauve": "oklch(0.68 0.05 320)"
+        }
+      }
     }
   ]
 }

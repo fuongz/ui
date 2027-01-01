@@ -84,6 +84,10 @@ artwork is [Pierre VS Code Icons](https://github.com/pierrecomputer/vscode-icons
 (MIT). They are embedded at build time, and the notice ships with the site in
 `public/licenses/pierre-icons.txt`.
 
+`@phake/edited-files` installs `@pierre/trees` for the same icons and
+[`@pierre/diffs`](https://github.com/pierrecomputer/pierre) (Apache-2.0) for the
+diff, with that package's light and dark themes recolored for contrast.
+
 The GitHub mark in the header is from
 [Octicons](https://github.com/primer/octicons) (MIT), with the notice in
 `public/licenses/octicons.txt`.
