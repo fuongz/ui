@@ -59,25 +59,17 @@ UI text is in `src/content/en.ts`, a demo's in its own file. Item titles and des
 
 ## Credits
 
-`@phake/accordion`, `@phake/button`, `@phake/command-palette`, `@phake/kbd`,
-`@phake/select`, `@phake/spinner`, `@phake/tabs` and the `@phake/phake-theme` tokens are based on [shadcn/ui](https://ui.shadcn.com) by
+These items are based on [shadcn/ui](https://ui.shadcn.com) by
 [shadcn](https://github.com/shadcn) (MIT). Thank you! The notice is in
-`public/licenses/shadcn-ui.txt`, and `accordion.tsx`, `button.tsx`, `command-palette.tsx`,
-`kbd.tsx`, `select.tsx`, `spinner.tsx` and `tabs.tsx` keep its copyright line.
-`@phake/dropdown-menu` and `@phake/context-menu` are based on it too, and keep
-the line as well.
+`public/licenses/shadcn-ui.txt`, and each component's file keeps the copyright
+line.
 
-`@phake/input`, `@phake/input-group`, `@phake/checkbox` and `@phake/radio-group`
-are based on shadcn/ui too, and their files keep its copyright line.
-
-`@phake/button-group` is based on [shadcn/ui](https://ui.shadcn.com) too, and
-`button-group.tsx` keeps its copyright line.
-
-`@phake/popover`, `@phake/tooltip` and `@phake/dialog` are based on shadcn/ui
-too, and their files keep its copyright line.
-
-`@phake/sidebar` is based on shadcn/ui too, and `sidebar.tsx` keeps its
-copyright line.
+- `@phake/accordion`, `@phake/button`, `@phake/button-group`, `@phake/checkbox`,
+  `@phake/command-palette`, `@phake/context-menu`, `@phake/dialog`,
+  `@phake/dropdown-menu`, `@phake/input`, `@phake/input-group`, `@phake/kbd`,
+  `@phake/popover`, `@phake/radio-group`, `@phake/select`, `@phake/sidebar`,
+  `@phake/spinner`, `@phake/tabs` and `@phake/tooltip`
+- the `@phake/phake-theme` tokens
 
 The `snake`, `split` and `wave` variants of `@phake/spinner` are adapted from
 [loading.dev](https://loading.dev) by [Jakub Krehel](https://x.com/jakubkrehel)

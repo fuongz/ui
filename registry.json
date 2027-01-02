@@ -207,7 +207,7 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme Toggle",
-      "description": "Changes the theme in a circle that grows from the button.",
+      "description": "Switches the theme with a circle that grows from the button.",
       "dependencies": ["@hugeicons/core-free-icons", "@hugeicons/react", "cn"],
       "registryDependencies": ["https://ui.phake.app/r/button.json"],
       "files": [
@@ -318,7 +318,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Rows that open, each with a key that stays down while open.",
+      "description": "Rows that expand, each with a key that stays down while open.",
       "dependencies": [
         "@base-ui/react",
         "@hugeicons/core-free-icons",
@@ -372,7 +372,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field that stands level with buttons and selects.",
+      "description": "A text field in the same heights as buttons and selects.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
       "files": [
         {
@@ -428,7 +428,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A box that is a key: it goes down when ticked.",
+      "description": "A checkbox that goes down like a key when ticked.",
       "dependencies": [
         "@base-ui/react",
         "@hugeicons/core-free-icons",
@@ -458,7 +458,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "Round keys, one of which stays chosen.",
+      "description": "Radio buttons where the chosen one stays pressed down.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
       "files": [
         {
@@ -524,7 +524,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short label for a button under the mouse or focus.",
+      "description": "A short label that shows on hover or keyboard focus.",
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/registry/ui/tooltip.tsx", "type": "registry:ui" }
@@ -572,7 +572,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "Actions and options that open from a button.",
+      "description": "A menu of actions and options that opens from a button.",
       "dependencies": [
         "@base-ui/react",
         "@hugeicons/core-free-icons",
@@ -599,7 +599,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
-      "description": "A menu on right click or press and hold.",
+      "description": "A menu that opens on right-click, or press and hold on touch.",
       "dependencies": ["@base-ui/react", "cn"],
       "registryDependencies": ["https://ui.phake.app/r/dropdown-menu.json"],
       "files": [
@@ -621,7 +621,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "An app sidebar that folds away, to icons or into a drawer.",
+      "description": "An app sidebar that hides, shrinks to icons or becomes a drawer.",
       "dependencies": [
         "@base-ui/react",
         "@hugeicons/core-free-icons",
@@ -654,7 +654,7 @@
       "name": "edited-files",
       "type": "registry:ui",
       "title": "Edited Files",
-      "description": "The files a change touched, each row opening to its diff.",
+      "description": "A list of changed files. Open a row to see its diff.",
       "dependencies": [
         "@base-ui/react",
         "@hugeicons/core-free-icons",

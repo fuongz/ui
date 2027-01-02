@@ -324,18 +324,20 @@ export const props: Record<string, ExportDoc[]> = {
       about:
         "Holds the open state and listens for the shortcut. Wrap the whole layout in it.",
       inherits: "Takes all <div> props.",
-      note: "Its height is var(--sidebar-height), else the screen’s. To fit the sidebar in a box, set the variable to 100% and give the box a transform.",
+      note: "Its height is var(--sidebar-height), or the full screen if you don’t set it. To fit the sidebar in a box, set the variable to 100% and give the box a transform.",
       props: [
         {
           name: "defaultOpen",
           type: "boolean",
           default: "true",
-          about: "Open on the first visit. A saved cookie wins in the browser.",
+          about:
+            "Whether it starts open. In the browser, a saved cookie overrides this.",
         },
         {
           name: "open",
           type: "boolean",
-          about: "Controls the open state. Nothing is restored for you then.",
+          about:
+            "Controls the open state. The saved state is then not restored.",
         },
         {
           name: "onOpenChange",
@@ -354,7 +356,7 @@ export const props: Record<string, ExportDoc[]> = {
           type: "string[] | false",
           default: '["Mod", "B"]',
           about:
-            "Opens and closes it. Mod is ⌘ on a Mac and Ctrl elsewhere. Ignored while someone types and behind a dialog.",
+            "Toggles the sidebar. Mod is ⌘ on a Mac and Ctrl elsewhere. Ignored while someone is typing or a dialog covers the sidebar.",
         },
         {
           name: "nonce",
@@ -367,9 +369,9 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "Sidebar",
       about:
-        "The panel. Below 48rem wide it is a drawer that closes on Esc, a swipe, a press outside and a link.",
+        "The panel. On screens narrower than 48rem it becomes a drawer, which closes on Esc, a swipe, a press outside or a press on a link.",
       inherits: "Takes all <div> props.",
-      note: 'With collapsible="icon", closed rows keep only their first child, and group labels, badges, actions and submenus hide. Tablets show these bare icons with no tooltip, so pick icons people know. One Sidebar per provider; nest a second provider for another side.',
+      note: 'With collapsible="icon", closed rows keep only their first child, and group labels, badges, actions and submenus hide. Tablets show these bare icons with no tooltip, so pick icons people know. One Sidebar per provider. For one on the other side, nest a second provider.',
       props: [
         {
           name: "side",
@@ -396,21 +398,21 @@ export const props: Record<string, ExportDoc[]> = {
           name: "label",
           type: "string",
           default: '"Menu"',
-          about: "Names the navigation, and the drawer.",
+          about: "Name of the navigation and the drawer for screen readers.",
         },
       ],
     },
     {
       name: "SidebarTrigger",
       about:
-        "The button that opens and closes it. Its tooltip shows the shortcut.",
+        "The button that toggles the sidebar. Its tooltip shows the shortcut.",
       inherits: "Takes all Button props.",
       props: [],
     },
     {
       name: "SidebarRail",
       about:
-        "A strip along the edge to press, shown as a line under the mouse.",
+        "A strip along the edge that toggles the sidebar. It shows a line on hover.",
       inherits: "Takes all <button> props.",
       props: [],
     },
@@ -440,13 +442,13 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "SidebarContent",
-      about: "The part between that scrolls.",
+      about: "The part between the header and footer. It scrolls.",
       inherits: "Takes all <div> props.",
       props: [],
     },
     {
       name: "SidebarSeparator",
-      about: "A line between parts.",
+      about: "A line between sections.",
       inherits: "Takes all Base UI Separator props.",
       props: [],
     },
@@ -508,19 +510,19 @@ export const props: Record<string, ExportDoc[]> = {
           name: "isActive",
           type: "boolean",
           default: "false",
-          about: "Marks the current place, for the eye and for screen readers.",
+          about: "Marks the current page, for screen readers too.",
         },
         {
           name: "tooltip",
           type: "string | ComponentProps<typeof TooltipContent>",
           about:
-            "Shown when only icons are left. Without it, the row’s own text is.",
+            "Shown when the sidebar is down to icons. Without it, the tooltip is the row’s own text.",
         },
         {
           name: "shortcut",
           type: "string[] | false",
           about:
-            "Presses this row, as in ['Alt', '1']. The keys show under the mouse or keyboard focus, where a badge was if the row has one. Off on narrow screens, where the rows are inside the closed drawer.",
+            "Keys that press this row, such as ['Alt', '1']. They show on hover or keyboard focus, in place of the badge if there is one. Off on narrow screens, where the rows are inside the closed drawer.",
         },
       ],
     },
@@ -534,14 +536,14 @@ export const props: Record<string, ExportDoc[]> = {
           type: "boolean",
           default: "false",
           about:
-            "Hidden until the row has the mouse or focus. Always shown on touch.",
+            "Hides the button until the row is hovered or focused. Always shown on touch.",
         },
       ],
     },
     {
       name: "SidebarMenuBadge",
       about: "A count at the end of a row.",
-      note: "On a row with a shortcut, the keys replace it under the mouse or keyboard focus. Keep it short: a long count can cover the label.",
+      note: "On a row with a shortcut, the keys replace the badge on hover or keyboard focus. Keep it short: a long count can cover the label.",
       inherits: "Takes all <div> props.",
       props: [],
     },
@@ -585,7 +587,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "isActive",
           type: "boolean",
           default: "false",
-          about: "Marks the current place.",
+          about: "Marks the current page.",
         },
       ],
     },
@@ -737,7 +739,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "Input",
       about: "A text field. Give it a label or an aria-label.",
       inherits: "Takes all Base UI Input props.",
-      note: "An empty date, time or file field is muted, like a placeholder. If you set its value through a ref, send an input event after. The border is light by default, below 3:1. For a stronger one, set --input in your theme: it colors fields, checkboxes and radios.",
+      note: "An empty date, time or file field shows gray text, like a placeholder. If you set its value through a ref, dispatch an input event afterwards. The default border is light, with contrast below 3:1. For a stronger one, set --input in your theme: it colors fields, checkboxes and radios.",
       props: [
         {
           name: "size",
@@ -758,14 +760,15 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "InputGroup",
       about:
-        "The box drawn as one field. It shows the control’s error and disabled state.",
+        "Draws everything inside it as one field. It shows the control’s error and disabled states.",
       inherits: "Takes all <div> props.",
       props: [
         {
           name: "size",
           type: '"xs" | "sm" | "default" | "lg"',
           default: '"default"',
-          about: "Height: 28, 32, 36 or 40px. Its buttons follow.",
+          about:
+            "Height: 28, 32, 36 or 40px. The buttons inside scale with it.",
         },
       ],
     },
@@ -773,7 +776,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "InputGroupAddon",
       about:
         "Holds icons, text, keys or buttons. A press on anything but a button focuses the control.",
-      note: "Tab follows the order you write. Write an addon with a button at the start before the input.",
+      note: "Tab follows the order of your code, so if a start addon has a button, write it before the input.",
       inherits: "Takes all <div> props.",
       props: [
         {
@@ -817,14 +820,14 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "InputGroupText",
-      about: "Quiet text, such as a currency or a domain.",
+      about: "Muted text, such as a currency or a domain.",
       inherits: "Takes all <span> props.",
       props: [],
     },
     {
       name: "InputGroupTextarea",
       about:
-        "The field’s textarea. It grows with its text where the browser can.",
+        "The field’s textarea. It grows with its text in browsers that support it.",
       inherits: "Takes all <textarea> props.",
       props: [],
     },
@@ -848,8 +851,8 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "RadioGroup",
       about:
-        "One choice of several. Name it with aria-label or aria-labelledby.",
-      note: "Arrow keys move and choose. In right-to-left pages, wrap the app in Base UI’s DirectionProvider so that ← and → swap.",
+        "Lets people pick one of several options. Name it with aria-label or aria-labelledby.",
+      note: "Arrow keys move and choose. On right-to-left pages, wrap the app in Base UI’s DirectionProvider so that ← and → swap.",
       inherits:
         "Takes all Base UI Radio Group props, such as value, onValueChange, name, required, readOnly and disabled.",
       props: [],
@@ -862,7 +865,7 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "radioGroupItemVariants",
-      about: "Returns the button’s classes.",
+      about: "Returns the radio button’s classes.",
       props: [],
     },
   ],
@@ -871,7 +874,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "ButtonGroup",
       about: "Joins the buttons, fields and text inside it.",
       note: "Give it an aria-label. Put groups inside a group to space them apart.",
-      inherits: "Takes all div props.",
+      inherits: "Takes all <div> props.",
       props: [
         {
           name: "orientation",
@@ -884,8 +887,8 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "ButtonGroupText",
       about: "Text joined to the buttons, such as a unit or a label.",
-      note: "Use render to make it a label.",
-      inherits: "Takes all div props and render.",
+      note: "To make it a label, pass a <label> to its render prop.",
+      inherits: "Takes a Base UI render prop and all <div> props.",
       props: [],
     },
     {
@@ -898,7 +901,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "orientation",
           type: '"horizontal" | "vertical"',
           default: '"vertical"',
-          about: "The way the line runs. In a vertical group, set horizontal.",
+          about: "Direction of the line. In a vertical group, set horizontal.",
         },
       ],
     },
@@ -913,7 +916,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "Select",
       about:
         "Holds the value. It reads each item’s text from the SelectItem elements inside it.",
-      note: "With no items to show, set disabled.",
+      note: "If there are no items to show, set disabled.",
       inherits:
         "Takes all Base UI Select Root props, such as value, onValueChange, multiple, name, required, disabled and items.",
       props: [],
@@ -1032,7 +1035,8 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "PopoverTrigger",
-      about: "The button that opens the panel. Pass a Button to render.",
+      about:
+        "The button that opens the panel. Pass a Button to its render prop.",
       inherits:
         "Takes all Base UI Popover Trigger props, such as openOnHover and disabled.",
       props: [],
@@ -1073,7 +1077,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "PopoverHeader",
       about: "Holds the title and description.",
-      inherits: "Takes all div props.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
     {
@@ -1093,7 +1097,8 @@ export const props: Record<string, ExportDoc[]> = {
   tooltip: [
     {
       name: "TooltipProvider",
-      about: "Optional. Tooltips inside it open at once after the first one.",
+      about:
+        "Optional. Once one tooltip has opened, the others inside it open at once.",
       inherits:
         "Takes all Base UI Tooltip Provider props, such as delay, which is 600ms.",
       props: [],
@@ -1109,7 +1114,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "TooltipTrigger",
       about:
         "What you point at. A button with only an icon still needs an aria-label.",
-      note: "Screen readers don’t read the tooltip, so keep anything important on the page. A disabled button shows none; say why next to it.",
+      note: "Screen readers don’t read the tooltip, so keep anything important on the page. A disabled button shows no tooltip, so say why it’s disabled next to it.",
       inherits: "Takes all Base UI Tooltip Trigger props, such as delay.",
       props: [],
     },
@@ -1151,7 +1156,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "Dialog",
       about:
-        "Holds the open state. From the keyboard it opens and closes with no animation.",
+        "Holds the open state. Opening or closing it from the keyboard skips the animation.",
       inherits:
         "Takes all Base UI Dialog Root props, such as open, onOpenChange, modal and disablePointerDismissal.",
       props: [],
@@ -1171,7 +1176,7 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "DialogOverlay",
-      about: "The dimmed page behind. DialogContent already has one.",
+      about: "The layer that dims the page. DialogContent already has one.",
       inherits: "Takes all Base UI Dialog Backdrop props.",
       props: [],
     },
@@ -1179,7 +1184,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "DialogContent",
       about:
         "The window. It stays above a phone’s keyboard. Long content scrolls, and the header and footer stay put.",
-      note: "Esc is written once, on the corner key. On touch, that key is a close icon, and no field is focused when the dialog opens. Use initialFocus for that. Padding classes work; with p-0, pad the body yourself. For right-to-left, set dir on the page and wrap the app in Base UI’s DirectionProvider.",
+      note: "Only the corner key shows Esc. On touch it becomes a close icon, and no field is focused when the dialog opens; to focus one, set initialFocus. You can change the padding with classes. With p-0, pad the body yourself. For right-to-left, set dir on the page and wrap the app in Base UI’s DirectionProvider.",
       inherits:
         "Takes all Base UI Dialog Popup props, such as initialFocus and finalFocus.",
       props: [
@@ -1194,7 +1199,7 @@ export const props: Record<string, ExportDoc[]> = {
           type: "string",
           default: '"Close"',
           about:
-            "The close button’s name, for other languages. “(Esc)” is added to it.",
+            "The close button’s name. Change it to translate it. “(Esc)” is added at the end.",
         },
       ],
     },
@@ -1202,15 +1207,15 @@ export const props: Record<string, ExportDoc[]> = {
       name: "DialogHeader",
       about:
         "Holds the title and description. Put it first, so it sits on the frame.",
-      inherits: "Takes all div props.",
+      inherits: "Takes all <div> props.",
       props: [],
     },
     {
       name: "DialogFooter",
       about:
-        "The buttons at the end. On a narrow screen they stack. On touch, it hides the Kbd in its buttons.",
-      note: 'Give kbd="↵" only to the button Enter really presses, such as a form’s submit button. Leave it off a delete button.',
-      inherits: "Takes all div props.",
+        "The buttons at the end. They stack on a narrow screen, and on touch their Kbd is hidden.",
+      note: 'Give kbd="↵" only to the button that Enter presses, such as a form’s submit button. Leave it off a delete button.',
+      inherits: "Takes all <div> props.",
       props: [
         {
           name: "showCloseButton",
@@ -1222,7 +1227,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "closeLabel",
           type: "string",
           default: '"Close"',
-          about: "The close button’s name, for other languages.",
+          about: "The close button’s name. Change it to translate it.",
         },
       ],
     },
@@ -1240,7 +1245,7 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "DialogClose",
-      about: "Closes the dialog. Pass a Button to render.",
+      about: "Closes the dialog. Pass a Button to its render prop.",
       inherits: "Takes all Base UI Dialog Close props.",
       props: [],
     },
@@ -1283,7 +1288,8 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "AccordionContent",
-      about: "What the row opens. className styles the box inside the panel.",
+      about:
+        "What an open row shows. className styles the box inside the panel.",
       inherits: "Takes all Base UI Accordion Panel props.",
       props: [],
     },
@@ -1376,7 +1382,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "spreadTheme",
       about:
-        "Plays the circle animation from your own theme control. Where the browser can’t, or reduced motion is on, the theme just changes.",
+        "Plays the circle animation from your own theme control. If the browser doesn’t support it or reduced motion is on, the theme changes without it.",
       props: [
         {
           name: "origin",
@@ -1651,7 +1657,8 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "DropdownMenuTrigger",
-      about: "The button that opens the menu. Give it a Button with render.",
+      about:
+        "The button that opens the menu. Pass a Button to its render prop.",
       inherits: "Takes all Base UI Menu Trigger props, such as render.",
       props: [],
     },
@@ -1696,7 +1703,7 @@ export const props: Record<string, ExportDoc[]> = {
       name: "DropdownMenuLabel",
       about:
         "A heading. Inside a group it also names the group. Outside one, screen readers may skip it.",
-      inherits: "Takes all div props.",
+      inherits: "Takes all <div> props.",
       props: [
         {
           name: "inset",
@@ -1708,7 +1715,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "DropdownMenuItem",
       about: "One action. It closes the menu. Use onClick, not onSelect.",
-      note: "To make it a link, pass an a element to render.",
+      note: "To make it a link, pass an <a> to its render prop.",
       inherits:
         "Takes all Base UI Menu Item props, such as onClick, disabled, closeOnClick and render.",
       props: [
@@ -1721,7 +1728,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "variant",
           type: '"default" | "destructive"',
           default: '"default"',
-          about: "Red text and icon, for what can’t be undone.",
+          about: "destructive is red, for actions that can’t be undone.",
         },
       ],
     },
@@ -1740,14 +1747,14 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "DropdownMenuRadioGroup",
-      about: "Holds which radio item is picked.",
+      about: "Keeps track of the picked radio item.",
       inherits:
         "Takes all Base UI Menu Radio Group props, such as value and onValueChange.",
       props: [],
     },
     {
       name: "DropdownMenuRadioItem",
-      about: "One choice of several. The menu stays open.",
+      about: "One option in the radio group. The menu stays open.",
       inherits: "Takes all Base UI Menu Radio Item props, such as value.",
       props: [
         {
@@ -1771,7 +1778,8 @@ export const props: Record<string, ExportDoc[]> = {
         {
           name: "keys",
           type: "string[]",
-          about: "One keycap each. Without it, the children are one keycap.",
+          about:
+            "Draws one keycap per key. Without it, the children share one keycap.",
         },
       ],
     },
@@ -1843,7 +1851,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "ContextMenuTrigger",
       about:
-        "The area that opens the menu: right click, or press and hold on touch. It can take focus.",
+        "The area that opens the menu on right-click, or on press and hold on touch. It can be focused with Tab.",
       note: "Shift+F10 and the Menu key open it on Windows and Linux. Macs have no such key, so offer the same actions somewhere else too.",
       inherits: "Takes all Base UI Context Menu Trigger props, such as render.",
       props: [],
@@ -1955,8 +1963,8 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "EditedFiles",
       inherits: "Takes all <section> props.",
-      about: "The files one change touched. An empty list draws nothing.",
-      note: "numbered: the line numbers are the file’s own. partial: only part of the change is known. cut: you sent only the start of a long patch. The diff viewer loads with the first open row.",
+      about: "Lists the files in a change. An empty list renders nothing.",
+      note: "loadDiff also returns three flags. numbered means the line numbers are the file’s own, partial means only part of the change is known, and cut means you sent only the start of a long patch. The diff viewer loads when the first row opens.",
       props: [
         {
           name: "files",
@@ -1970,7 +1978,7 @@ export const props: Record<string, ExportDoc[]> = {
           type: "LoadDiff<F> | null",
           required: true,
           about:
-            "Called when a row opens. Return { patch, numbered, partial, cut }. Pass null while you are not ready; the placeholder stays. A rejection shows Try again.",
+            "Called when a row opens. Return { patch, numbered, partial, cut }. Pass null until you’re ready, and the placeholder stays. If the promise rejects, the row shows Try again.",
         },
         {
           name: "renderActions",
@@ -2008,7 +2016,7 @@ export const props: Record<string, ExportDoc[]> = {
           type: "F",
           required: true,
           about:
-            "Change its rev after each edit, so an open row reads the diff again.",
+            "Change its rev after each edit, so an open row loads the diff again.",
         },
         {
           name: "loadDiff",
@@ -2037,7 +2045,7 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "diffPaths",
       about:
-        "Splits a renamed path’s two sides into parts and marks the ones that changed, as the tooltip does.",
+        "Splits the old and new paths into parts and marks the ones that changed, as the tooltip does.",
       props: [
         {
           name: "from",
@@ -2050,7 +2058,7 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "ChangeCounts",
-      about: "+3 −2. A side that is 0 is left out.",
+      about: "Shows counts such as +3 −2. A count of 0 is left out.",
       props: [
         {
           name: "added",
@@ -2068,7 +2076,7 @@ export const props: Record<string, ExportDoc[]> = {
     },
     {
       name: "FileTypeIcon",
-      about: "A colored icon by file name. Screen readers skip it.",
+      about: "A colored icon chosen by file name. Screen readers skip it.",
       props: [
         {
           name: "path",

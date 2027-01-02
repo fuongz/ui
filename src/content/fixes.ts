@@ -20,7 +20,7 @@ export const fixes: Record<string, Fix[]> = {
       id: "header-not-on-the-frame",
       title: "The header or footer doesn’t sit on the frame",
       about:
-        "Put `DialogHeader` and `DialogFooter` directly in `DialogContent`, or in a `<form>` that is. The header also has to come first. In a wrapper of your own, the header stays plain, and a padded wrapper pushes the footer out of line.",
+        "Put `DialogHeader` and `DialogFooter` directly in `DialogContent`, or in a `<form>` directly inside it. The header also has to come first. Inside your own wrapper, the header stays plain, and a padded wrapper pushes the footer out of line.",
       file: "plain-header.tsx",
     },
   ],
@@ -29,7 +29,7 @@ export const fixes: Record<string, Fix[]> = {
       id: "trigger-shows-the-value",
       title: "The button shows the value, not the text",
       about:
-        "`Select` finds the text in the `SelectItem` elements written inside it. It can’t see items that a component of your own, or a slow server component, adds. In a server component, another component with the same `value` can also take an item’s place. Give `Select` the `items` then.",
+        "`Select` finds the text in the `SelectItem` elements written inside it. It can’t see items added by your own component or by a slow server component. In a server component, another component with the same `value` can also take an item’s place. In these cases, pass `items` to `Select`.",
       file: "own-items.tsx",
     },
   ],
@@ -38,7 +38,7 @@ export const fixes: Record<string, Fix[]> = {
       id: "icon-does-not-turn",
       title: "The icon doesn’t turn",
       about:
-        "Remove `disableTransitionOnChange` from your next-themes `ThemeProvider`. It also stops the icon from turning.",
+        "Remove `disableTransitionOnChange` from your next-themes `ThemeProvider`. That setting also stops the icon from turning.",
       file: "theme-provider.tsx",
     },
     {

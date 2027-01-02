@@ -116,7 +116,7 @@ export default function InputGroupDemo() {
           placeholder="Write a message…"
         />
         <InputGroupAddon align="block-end">
-          <InputGroupText>Markdown works</InputGroupText>
+          <InputGroupText>Supports Markdown</InputGroupText>
           <InputGroupButton size="icon" aria-label="Send" className="ms-auto">
             <HugeiconsIcon icon={SentIcon} strokeWidth={2} />
           </InputGroupButton>
