@@ -1,6 +1,7 @@
 Items button, kbd, select, spinner and tabs, and the phake-theme tokens: based on shadcn/ui,
 https://github.com/shadcn-ui/ui
 Items input, input-group, checkbox and radio-group are based on it too.
+Item sidebar is based on it too.
 
 MIT License
 

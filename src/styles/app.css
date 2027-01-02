@@ -11,6 +11,7 @@
 @import "./home-motion/dialog.css";
 @import "./home-motion/dropdown-menu.css";
 @import "./home-motion/context-menu.css";
+@import "./home-motion/sidebar.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Inside a `.group` under a mouse; `row-lit` also while something in the group

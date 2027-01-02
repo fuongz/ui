@@ -15,6 +15,7 @@ import { InputPicture } from "#/components/site/pictures/input";
 import { InputGroupPicture } from "#/components/site/pictures/input-group";
 import { PopoverPicture } from "#/components/site/pictures/popover";
 import { RadioGroupPicture } from "#/components/site/pictures/radio-group";
+import { SidebarPicture } from "#/components/site/pictures/sidebar";
 import { TooltipPicture } from "#/components/site/pictures/tooltip";
 import { t } from "#/content/en";
 import { setMode, useMode } from "#/lib/theme";
@@ -449,6 +450,7 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   tooltip: { content: <TooltipPicture />, hidden: true },
   dialog: { content: <DialogPicture />, hidden: true },
   "dropdown-menu": { content: <DropdownMenuPicture />, hidden: true },
+  sidebar: { content: <SidebarPicture />, hidden: true },
   "context-menu": { content: <ContextMenuPicture />, hidden: true },
 };
 

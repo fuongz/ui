@@ -1,0 +1,36 @@
+/* Sidebar: folds to its icons, the page takes the room, then it opens again.
+   1 is folded. */
+[data-act="sidebar"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 1200ms
+      linear(
+        0,
+        0 0% 10%,
+        600 18%,
+        930 25%,
+        1000 32% 66%,
+        400 74%,
+        70 81%,
+        1 88%,
+        1
+      )
+      var(--act-wait);
+  }
+}
+[data-part="sidebar-panel"] {
+  --folded: clamp(0, var(--act), 1);
+  width: calc(7rem - var(--folded) * 5rem);
+  transition: width var(--act-slide) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}
+[data-part="sidebar-text"] {
+  opacity: calc(1 - clamp(0, var(--act) * 2, 1));
+  white-space: nowrap;
+  transition: opacity var(--act-slide) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}

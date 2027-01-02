@@ -76,6 +76,9 @@ are based on shadcn/ui too, and their files keep its copyright line.
 `@phake/popover`, `@phake/tooltip` and `@phake/dialog` are based on shadcn/ui
 too, and their files keep its copyright line.
 
+`@phake/sidebar` is based on shadcn/ui too, and `sidebar.tsx` keeps its
+copyright line.
+
 The `snake`, `split` and `wave` variants of `@phake/spinner` are adapted from
 [loading.dev](https://loading.dev) by [Jakub Krehel](https://x.com/jakubkrehel)
 ([source](https://github.com/jakubkrehel/loading), version 0.6.2, MIT). Thank

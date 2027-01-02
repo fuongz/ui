@@ -22,6 +22,7 @@ describe("ItemShowcase", () => {
       "popover",
       "tooltip",
       "dialog",
+      "sidebar",
       "not-made-yet",
     ]) {
       const showcase = show(name);
@@ -74,5 +75,15 @@ describe("menu showcases", () => {
       expect(showcase.querySelector(focusable)).toBeNull();
       expect(showcase.querySelector(`[data-act="${name}"]`)).not.toBeNull();
     }
+  });
+});
+
+describe("the sidebar showcase", () => {
+  test("marks its row by fill, edge and weight, with no bar", () => {
+    const row = show("sidebar").querySelector(".font-medium") as Element;
+    expect(row.textContent).toBe(t.demo.sidebar.rows[0] as string);
+    expect(row.className).not.toContain("before:");
+    expect(row.className).toContain("shadow-[inset_0_0_0_1px_");
+    expect(row.className).toContain("forced-colors:outline");
   });
 });

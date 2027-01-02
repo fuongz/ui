@@ -171,6 +171,9 @@ export const t = {
       "checkbox-dropdown-menu.tsx": "Checkboxes and radios",
       "links-dropdown-menu.tsx": "Links",
       "submenu-dropdown-menu.tsx": "Submenu",
+      "basic-sidebar.tsx": "Basic",
+      "next-sidebar.tsx": "Next.js, open state from the cookie",
+      "shortcuts-sidebar.tsx": "Your own shortcuts, icons when closed",
       "next-themes.tsx": "With next-themes",
       "own-store.tsx": "With your own store",
     } as Record<string, string>,
@@ -267,6 +270,10 @@ export const t = {
       rows: ["Rename", "Duplicate", "Share"],
       more: ["Email", "Link"],
     },
+    sidebar: {
+      team: "Acme",
+      rows: ["Home", "Inbox", "Reports"],
+    },
     contextMenu: {
       area: "Right-click here",
       rows: ["Back", "Reload"],
@@ -311,6 +318,284 @@ export type ExportDoc = {
 const mode = '"system" | "light" | "dark"';
 
 export const props: Record<string, ExportDoc[]> = {
+  sidebar: [
+    {
+      name: "SidebarProvider",
+      about:
+        "Holds the open state and listens for the shortcut. Wrap the whole layout in it.",
+      inherits: "Takes all <div> props.",
+      note: "Its height is var(--sidebar-height), else the screen’s. To fit the sidebar in a box, set the variable to 100% and give the box a transform.",
+      props: [
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "true",
+          about: "Open on the first visit. A saved cookie wins in the browser.",
+        },
+        {
+          name: "open",
+          type: "boolean",
+          about: "Controls the open state. Nothing is restored for you then.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          about: "Called when the sidebar opens or closes on a wide screen.",
+        },
+        {
+          name: "storageKey",
+          type: "string | false",
+          default: '"sidebar_state"',
+          about:
+            "Name of the cookie that keeps the state for a year. Give each provider on a page its own; false saves nothing.",
+        },
+        {
+          name: "shortcut",
+          type: "string[] | false",
+          default: '["Mod", "B"]',
+          about:
+            "Opens and closes it. Mod is ⌘ on a Mac and Ctrl elsewhere. Ignored while someone types and behind a dialog.",
+        },
+        {
+          name: "nonce",
+          type: "string",
+          about:
+            "Your CSP nonce, for the small script that restores the state before the first paint.",
+        },
+      ],
+    },
+    {
+      name: "Sidebar",
+      about:
+        "The panel. Below 48rem wide it is a drawer that closes on Esc, a swipe, a press outside and a link.",
+      inherits: "Takes all <div> props.",
+      note: 'With collapsible="icon", closed rows keep only their first child, and group labels, badges, actions and submenus hide. Tablets show these bare icons with no tooltip, so pick icons people know. One Sidebar per provider; nest a second provider for another side.',
+      props: [
+        {
+          name: "side",
+          type: '"left" | "right"',
+          default: '"left"',
+          about:
+            "Which side of the screen. It stays there in right-to-left text.",
+        },
+        {
+          name: "variant",
+          type: '"sidebar" | "floating" | "inset"',
+          default: '"inset"',
+          about:
+            'inset puts the page on a raised sheet, floating lifts the panel, sidebar is flush with a border. shadcn’s default is sidebar: for that look, set variant="sidebar".',
+        },
+        {
+          name: "collapsible",
+          type: '"offcanvas" | "icon" | "none"',
+          default: '"offcanvas"',
+          about:
+            "What closing does: slide away, keep the icons, or never close.",
+        },
+        {
+          name: "label",
+          type: "string",
+          default: '"Menu"',
+          about: "Names the navigation, and the drawer.",
+        },
+      ],
+    },
+    {
+      name: "SidebarTrigger",
+      about:
+        "The button that opens and closes it. Its tooltip shows the shortcut.",
+      inherits: "Takes all Button props.",
+      props: [],
+    },
+    {
+      name: "SidebarRail",
+      about:
+        "A strip along the edge to press, shown as a line under the mouse.",
+      inherits: "Takes all <button> props.",
+      props: [],
+    },
+    {
+      name: "SidebarInset",
+      about: "The page beside the sidebar. It is a <main>.",
+      inherits: "Takes a Base UI render prop and all <main> props.",
+      props: [],
+    },
+    {
+      name: "SidebarInput",
+      about: "A text field for the top of the panel.",
+      inherits: "Takes all Input props.",
+      props: [],
+    },
+    {
+      name: "SidebarHeader",
+      about: "Stays at the top.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarFooter",
+      about: "Stays at the bottom.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarContent",
+      about: "The part between that scrolls.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarSeparator",
+      about: "A line between parts.",
+      inherits: "Takes all Base UI Separator props.",
+      props: [],
+    },
+    {
+      name: "SidebarGroup",
+      about: "A section of the panel.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarGroupLabel",
+      about: "The section’s heading.",
+      inherits: "Takes a Base UI render prop and all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarGroupAction",
+      about: "A small button beside the heading. Give it an aria-label.",
+      inherits: "Takes a Base UI render prop and all <button> props.",
+      props: [],
+    },
+    {
+      name: "SidebarGroupContent",
+      about: "The section’s body.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenu",
+      about: "The list of rows.",
+      inherits: "Takes all <ul> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenuItem",
+      about: "One row, with its badge, action and submenu.",
+      inherits: "Takes all <li> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenuButton",
+      about: "The row itself. Put the icon first and the text in a <span>.",
+      inherits: "Takes a Base UI render prop and all <button> props.",
+      props: [
+        {
+          name: "variant",
+          type: '"default" | "outline"',
+          default: '"default"',
+          about: "outline draws it as a raised key.",
+        },
+        {
+          name: "size",
+          type: '"default" | "sm" | "lg"',
+          default: '"default"',
+          about:
+            'Row height. sm is the same as default. lg is 40px and fits an avatar and one line of text; for two lines set className="h-12".',
+        },
+        {
+          name: "isActive",
+          type: "boolean",
+          default: "false",
+          about: "Marks the current place, for the eye and for screen readers.",
+        },
+        {
+          name: "tooltip",
+          type: "string | ComponentProps<typeof TooltipContent>",
+          about:
+            "Shown when only icons are left. Without it, the row’s own text is.",
+        },
+        {
+          name: "shortcut",
+          type: "string[] | false",
+          about:
+            "Presses this row, as in ['Alt', '1']. The keys show under the mouse or keyboard focus, where a badge was if the row has one. Off on narrow screens, where the rows are inside the closed drawer.",
+        },
+      ],
+    },
+    {
+      name: "SidebarMenuAction",
+      about: "A button at the end of a row. Give it an aria-label.",
+      inherits: "Takes a Base UI render prop and all <button> props.",
+      props: [
+        {
+          name: "showOnHover",
+          type: "boolean",
+          default: "false",
+          about:
+            "Hidden until the row has the mouse or focus. Always shown on touch.",
+        },
+      ],
+    },
+    {
+      name: "SidebarMenuBadge",
+      about: "A count at the end of a row.",
+      note: "On a row with a shortcut, the keys replace it under the mouse or keyboard focus. Keep it short: a long count can cover the label.",
+      inherits: "Takes all <div> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenuSkeleton",
+      about: "A row that is still loading.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "showIcon",
+          type: "boolean",
+          default: "false",
+          about: "Draws a square where the icon goes.",
+        },
+      ],
+    },
+    {
+      name: "SidebarMenuSub",
+      about: "A list under a row. Wrap it in a Collapsible to fold it.",
+      inherits: "Takes all <ul> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenuSubItem",
+      about: "One row of that list.",
+      inherits: "Takes all <li> props.",
+      props: [],
+    },
+    {
+      name: "SidebarMenuSubButton",
+      about: "The row itself. A link unless you render something else.",
+      inherits: "Takes a Base UI render prop and all <a> props.",
+      props: [
+        {
+          name: "size",
+          type: '"sm" | "md"',
+          default: '"md"',
+          about: "sm sets 12px text. Both are 32px high.",
+        },
+        {
+          name: "isActive",
+          type: "boolean",
+          default: "false",
+          about: "Marks the current place.",
+        },
+      ],
+    },
+    {
+      name: "useSidebar",
+      about: "Reads the sidebar from inside the provider.",
+      note: "Returns state, open, setOpen, openMobile, setOpenMobile, isMobile and toggleSidebar.",
+      props: [],
+    },
+  ],
   button: [
     {
       name: "Button",

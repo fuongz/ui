@@ -28,6 +28,7 @@ DRAWS_KEYS.push("input-group");
 
 // The tooltip demo shows ⌘ too.
 DRAWS_KEYS.push("tooltip");
+DRAWS_KEYS.push("sidebar");
 
 export const Route = createFileRoute("/items/$name")({
   loader: async ({ params }) => {
