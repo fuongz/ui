@@ -37,18 +37,44 @@ Import with `@/registry/…`.
 
 | What | Value |
 | --- | --- |
-| Text | `text-sm`, and `text-xs` for secondary. Fields: `text-base sm:text-sm` |
-| Heights | 28, 32, 36, 40px. 36px is the default for buttons and rows |
-| Hit area | 40px or more, with an `after:` layer that overlaps no neighbor |
-| Radius | From `--radius`. Outer shell `calc(var(--radius)*1.6)`, rows `rounded-md`. Outer = inner + padding |
+| Text | 14px `text-sm`; 12px for secondary; 15px in buttons of 36px and up; `font-medium` at most. One size per row. Fields: `text-base sm:pointer-fine:text-sm`, as iOS zooms in on less than 16px |
+| Spacing | 4, 6, 8, 12px inside a component; 12, 16, 32, 40px between blocks on a page. 12px from icon to text in a row |
+| Heights | Buttons 28, 32, 36, 40px, border included; 36px is the default. Rows 32, 36 or 44px, and 40px or more on touch |
+| Hit area | 40px or more, 44px on the site, with an `after:` layer that overlaps no neighbor. It starts inside the border: height − 2 + 2 × inset |
+| Radius | From `--radius`: key 0.6, small part 0.8, control 1, popup 1.2, outer shell 1.6. Inner = outer − padding − border |
 | Shadow | Dialog `shadow-xl`, small floating parts `shadow-sm dark:shadow-none`. None under buttons and keys |
 | Color | Tokens only. Highlight `bg-foreground/8`, with a second cue that is not color |
-| Icons | Hugeicons, `strokeWidth={2}`, `size-4`. No hand-drawn SVG |
+| Icons | Hugeicons, `strokeWidth={2}`. `size-4` in a row; 12, 14 or 16px by button size. No hand-drawn SVG |
 | Keys | `Kbd` and `KbdGroup`, one keycap per key |
 | Press | `active:translate-y-px`, no scale |
-| Focus | `outline-ring focus-visible:outline-2 focus-visible:outline-offset-2` |
-| Motion | CSS only, 150ms, `cubic-bezier(0.23,1,0.32,1)` for what slides, with a `motion-reduce:` form |
+| Focus | `focus-visible:outline-2 focus-visible:outline-offset-2`, in the color `Button` uses: `--ring` with 30% `--foreground` |
+| Motion | CSS only. 150ms for color and presses; 200ms `cubic-bezier(0.23,1,0.32,1)` for what slides, turns or opens. Nothing on a keyboard shortcut. Each with a `motion-reduce:` form |
 | Direction | Logical properties. Mirror arrows, and swap ← and → in right-to-left text |
+
+These differ on purpose:
+
+- **Padding:** 4px in a small popup or a frame, 8px in a dialog.
+- **Row height:** 32px in a popup, 36px in a dense list, 44px when the row is a
+  heading that opens.
+- **Row inset:** 8px in a popup, 10px in a dialog, 12px in a frame. Row text
+  lines up with the trigger, field or label above it.
+- **Row weight:** 500 for a heading that opens, 400 for data.
+
+Each of these came back from the owner once:
+
+- **A small popup has its own rhythm.** A dialog's spacing looks empty in it.
+- **What floats over other parts gets `shadow-sm` in light and a stronger border
+  in dark.** White on white with a gray border sticks to what is under it. Keys
+  and buttons lie on the page, so they get no shadow.
+- **Do not give one button a strip of its own.** Put it in a corner or at the
+  end of a line that is already there.
+- **An error is a red icon, text in the normal color, and a retry button beside
+  it.** A whole red sentence shouts, and nobody should have to guess how to try
+  again.
+- **A tooltip shows only what cannot be seen already,** and must not look like a
+  field.
+- **Restyle what a library draws** before the owner sees it: font, sizes, colors
+  and spacing. Its defaults look like another product.
 
 For anything with a field or a list, also handle: an IME that is still composing
 (Enter must not run), held keys, disabled rows, focus on close, and text that
@@ -86,6 +112,11 @@ Fix what fails and run both again. Do not drive a browser and do not take
 screenshots.
 
 ## 6. The owner looks
+
+First compare every size with the closest components here, and fix what differs
+without a reason. When the look or the motion could go several ways, use the
+`prototype` skill and let the owner pick on localhost. The drafts and the picker
+never go into a commit.
 
 Give the localhost link, what changed, and what nobody has seen yet. Name these,
 since they are what usually comes back: spacing between groups, borders, the

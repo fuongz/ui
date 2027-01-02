@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.generated.css";
+@import "./home-motion.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Inside a `.group` under a mouse; `row-lit` also while something in the group
@@ -107,7 +108,7 @@
   }
   /* The sticky column covers the block's focus ring on the left; redraw it. */
   .code-numbered:focus-visible .line::before {
-    border-left: 2px solid var(--ring);
+    border-left: 2px solid var(--focus);
     padding-left: calc(0.75rem - 2px);
   }
   /* The empty span after a final newline is not a line. */
@@ -139,6 +140,8 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* The registry's focus color, as Button has it. */
+    --focus: color-mix(in oklab, var(--ring), var(--foreground) 30%);
   }
   .dark {
     color-scheme: dark;
@@ -151,7 +154,7 @@
     font-synthesis: none;
   }
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -207,7 +210,7 @@
   }
   /* The fade and the numbers cover the bottom of the focus ring; redraw it. */
   .code-closed:focus-visible code::after {
-    border-bottom: 2px solid var(--ring);
+    border-bottom: 2px solid var(--focus);
   }
 }
 /* Forced colors keep a gradient and would paint it over the reader's own

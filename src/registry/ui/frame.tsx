@@ -29,7 +29,7 @@ function FrameHeader({ className, render, ...props }: FrameProps) {
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 pt-0 pr-1.5 pb-1 pl-3",
+          "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 pt-0 pe-1.5 pb-1 ps-3",
           className,
         ),
       },
@@ -81,7 +81,7 @@ function FramePanel({ className, render, ...props }: FrameProps) {
     props: mergeProps<"div">(
       {
         className: cn(
-          "rounded-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))] bg-background p-3 forced-colors:border [[data-slot=frame-panel]+&]:mt-1",
+          "rounded-[max(0px,calc(var(--frame-radius,calc(var(--radius)*1.6))-0.25rem))] bg-background p-3 wrap-break-word forced-colors:border [[data-slot=frame-panel]+&]:mt-1",
           className,
         ),
       },
@@ -97,7 +97,7 @@ function FrameFooter({ className, render, ...props }: FrameProps) {
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 pt-1 pr-1.5 pb-0 pl-3 text-sm text-muted-foreground",
+          "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 pt-1 pe-1.5 pb-0 ps-3 text-sm text-muted-foreground wrap-anywhere",
           className,
         ),
       },

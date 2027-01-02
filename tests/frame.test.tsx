@@ -76,6 +76,24 @@ describe("Frame", () => {
     expect(slot("frame-panel")[0]?.className).toContain("rounded-[max(0px,");
   });
 
+  test("header and footer padding follows the text direction", () => {
+    render(
+      <Frame>
+        <FrameHeader className="ps-1">Head</FrameHeader>
+        <FrameFooter className="px-3">Foot</FrameFooter>
+      </Frame>,
+    );
+    const names = (name: string) => [...(slot(name)[0]?.classList ?? [])];
+    // A site's own value replaces the component's, rather than join it.
+    expect(names("frame-header").filter((n) => /^p[se]-/.test(n))).toEqual([
+      "pe-1.5",
+      "ps-1",
+    ]);
+    expect(names("frame-footer").filter((n) => /^p[xse]-/.test(n))).toEqual([
+      "px-3",
+    ]);
+  });
+
   test("className wins over the component's", () => {
     render(
       <Frame className="bg-background">

@@ -166,7 +166,7 @@ function CopyPatch({ patch, name }: { patch: string; name: string }) {
         variant="outline"
         size="icon-xs"
         aria-label={`Copy patch of ${name}`}
-        className="relative after:absolute after:-inset-1.5"
+        className="relative after:absolute after:-inset-[7px]"
         onClick={copy}
       >
         {/* All three stay mounted, so the icon cross-fades. */}
@@ -177,7 +177,7 @@ function CopyPatch({ patch, name }: { patch: string; name: string }) {
               icon={ICONS[s]}
               strokeWidth={2}
               aria-hidden="true"
-              className={`${s === "failed" ? "text-destructive " : ""}col-start-1 row-start-1 transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${s === state ? "" : "scale-25 opacity-0 blur-xs"}`}
+              className={`${s === "failed" ? "text-destructive " : ""}col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${s === state ? "" : "scale-50 opacity-0 blur-xs"}`}
             />
           ))}
         </span>

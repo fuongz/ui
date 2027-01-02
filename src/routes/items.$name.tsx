@@ -92,7 +92,7 @@ function ItemPage() {
           <p className="text-sm">
             <a
               href={`/r/${name}.json`}
-              className="underline underline-offset-4"
+              className="relative underline underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3"
             >
               {t.item.payload}
             </a>

@@ -71,7 +71,7 @@ export function Footer() {
                 {t.footer.by}{" "}
                 <a
                   href={AUTHOR_URL}
-                  className={`inline-block text-foreground underline decoration-foreground/40 underline-offset-3 hover:decoration-foreground ${tall}`}
+                  className={`inline-block text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground ${tall}`}
                 >
                   {t.footer.author}
                 </a>

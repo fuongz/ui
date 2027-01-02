@@ -8,7 +8,10 @@ export function NotFound() {
       <title>{t.notFound.title}</title>
       <meta name="description" content={t.notFound.description} />
       <PageTitle title={t.notFound.heading}>{t.notFound.body}</PageTitle>
-      <Link to="/" className="text-sm underline underline-offset-4">
+      <Link
+        to="/"
+        className="text-sm relative underline underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3"
+      >
         {t.notFound.back}
       </Link>
     </>

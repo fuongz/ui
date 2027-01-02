@@ -250,12 +250,53 @@ describe("Site search", () => {
     expect(unseen()).toBe(false);
     await act(async () => arrive());
     await settle();
-    const fades = () =>
-      dialogs()[0]?.classList.contains("data-starting-style:opacity-0");
-    expect(fades()).toBe(false);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(ours()).not.toBeNull();
+  });
+
+  test("opens and closes with no transition", async () => {
+    await page();
     await chord();
-    await chord();
-    expect(fades()).toBe(true);
+    const parts = document.querySelectorAll(
+      '[data-slot="command-overlay"], [data-slot="command-dialog"]',
+    );
+    expect(parts).toHaveLength(2);
+    for (const part of parts)
+      expect(part.className).not.toMatch(
+        /transition|duration|starting-style|ending-style|animate/,
+      );
+  });
+
+  // With `getAnimations`, Base UI takes the browser's way to "closed".
+  test("with nothing to animate, a choice still runs and focus returns", async () => {
+    const own = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "getAnimations",
+    );
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
+    try {
+      const router = await page();
+      const button = screen.getByRole("button", { name: t.search.name });
+      act(() => button.focus());
+      await chord();
+      await type(t.search.theme.dark);
+      expect(screen.getAllByRole("option")).toHaveLength(1);
+      await press("Enter");
+      await settle();
+      expect(dialogs()).toHaveLength(0);
+      expect(document.activeElement).toBe(button);
+      await chord();
+      await type("frame");
+      await press("Enter");
+      await settle();
+      expect(router.state.location.pathname).toBe("/items/frame");
+    } finally {
+      if (own) Object.defineProperty(Element.prototype, "getAnimations", own);
+      else Reflect.deleteProperty(Element.prototype, "getAnimations");
+    }
   });
 
   test("⌘K or Escape while it loads calls it off", async () => {
@@ -284,7 +325,12 @@ describe("Site search", () => {
     await chord();
     expect(screen.getByRole("alert").textContent).toBe(t.search.loadFailed);
     await chord();
-    expect(screen.queryByRole("alert")).toBeNull();
+    // On its way out, then gone.
+    expect(
+      screen.getByRole("alert", { hidden: true }).closest("[inert]"),
+    ).not.toBeNull();
+    await act(() => new Promise<void>((done) => setTimeout(done, 250)));
+    expect(screen.queryByRole("alert", { hidden: true })).toBeNull();
     expect(ours()).not.toBeNull();
   });
 

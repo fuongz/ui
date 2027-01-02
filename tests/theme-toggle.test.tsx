@@ -302,6 +302,22 @@ describe("ThemeToggle", () => {
     expect(announced()).toEqual(["Giao diện: dark"]);
   });
 
+  test("widens the default size to 40px, and gives way to the app's own", () => {
+    const layer = (props: Partial<ThemeToggleProps>) => {
+      const { unmount } = render(<Store start="light" {...props} />);
+      const found = [...button().classList].filter((name) =>
+        name.startsWith("after:-inset"),
+      );
+      unmount();
+      return found;
+    };
+    expect(layer({})).toEqual(["after:-inset-[3px]"]);
+    expect(layer({ className: "after:-inset-[5px]" })).toEqual([
+      "after:-inset-[5px]",
+    ]);
+    expect(layer({ size: "icon-lg" })).toEqual([]);
+  });
+
   test("passes props to Button, and onClick can cancel", async () => {
     let clicks = 0;
     render(

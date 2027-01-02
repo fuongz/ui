@@ -12,6 +12,7 @@ Run `bun run gate` before reporting done.
 | `registry.json` is valid and `phake-theme` has `cssVars`  | `bun run build`                     |
 | Every item page prerenders                                | `bun run build`                     |
 | Every class in `src/` has CSS in the build                | `bun run gate` (after `build`)      |
+| A button widened with `after:` is hit at 40px or more     | `bun run gate`                      |
 
 Portable means: packages, files of the same item, or `@/registry/`,
 `@/components/ui/`, `@/hooks/`, `@/lib/utils`. See `scripts/check-imports.ts`.

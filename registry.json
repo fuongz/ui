@@ -342,6 +342,33 @@
       }
     },
     {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Pick one or several options from a list.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "cn"
+      ],
+      "registryDependencies": ["https://ui.phake.app/r/button.json"],
+      "files": [
+        { "path": "src/registry/ui/select.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
       "name": "edited-files",
       "type": "registry:ui",
       "title": "Edited Files",

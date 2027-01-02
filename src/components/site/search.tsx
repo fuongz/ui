@@ -203,7 +203,7 @@ export function SiteSearch({
             placeholder={t.search.loading}
             autoComplete="off"
             spellCheck={false}
-            className={`fixed top-4 left-1/2 z-50 h-12 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-[calc(var(--radius)*1.6)] border bg-popover px-4.5 text-base text-popover-foreground shadow-xl placeholder:text-muted-foreground sm:top-[14%] sm:text-sm ${slow ? "" : "pointer-events-none opacity-0"}`}
+            className={`fixed top-4 left-1/2 z-50 h-12.5 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-[calc(var(--radius)*1.6)] border bg-popover ps-11.5 pe-4.5 text-base text-popover-foreground shadow-xl placeholder:text-muted-foreground sm:top-[14%] sm:pointer-fine:text-sm ${slow ? "" : "pointer-events-none opacity-0"}`}
             onKeyDown={(event) => {
               if (event.key !== "Escape") return;
               event.preventDefault();
@@ -217,23 +217,21 @@ export function SiteSearch({
           />,
           document.body,
         )}
-      {failed && (
-        <Notice
-          onClose={() => {
-            setFailed(false);
-            button.current?.focus();
-          }}
-        >
-          <Icon icon={AlertCircleIcon} className="mt-0.5 size-4 shrink-0" />
-          <p role="alert">{t.search.loadFailed}</p>
-        </Notice>
-      )}
+      <Notice
+        open={failed}
+        onClose={() => {
+          setFailed(false);
+          button.current?.focus();
+        }}
+      >
+        <Icon icon={AlertCircleIcon} className="mt-0.5 size-4 shrink-0" />
+        <p role="alert">{t.search.loadFailed}</p>
+      </Notice>
       {Palette && (
         <Palette
           open={open}
           onOpenChange={setOpen}
           arrive={arrive}
-          atOnce={slow}
           from={from}
           modifier={modifier}
         />

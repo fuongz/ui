@@ -1,10 +1,15 @@
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import { Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Icon } from "#/components/site/icon";
 import { ItemShowcase } from "#/components/site/item-picture";
+import { startWave } from "#/lib/home-wave";
 import type { RegistryItem } from "#/lib/registry";
 
 export function ItemList({ items }: { items: RegistryItem[] }) {
+  // Does something only on the first load of the home page.
+  useEffect(startWave, []);
+
   return (
     <div className="@container">
       <ul className="grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-2">
@@ -12,13 +17,14 @@ export function ItemList({ items }: { items: RegistryItem[] }) {
           // An odd last card takes the whole row.
           <li
             key={item.name}
+            data-card=""
             className="flex min-w-0 flex-col rounded-2xl border @min-[34rem]:last:odd:col-span-2"
           >
             <ItemShowcase name={item.name} />
             {/* The name is the one link; its ::after covers this strip. */}
             {/* Its ::before is the hover background and the focus ring, inset
                 like the showcase. */}
-            <div className="group relative isolate flex-1 before:absolute before:inset-1.5 before:-z-10 before:rounded-[calc(1rem-0.375rem-1px)] before:outline-ring before:-outline-offset-2 has-focus-visible:before:outline-2 [@media(hover:hover)_and_(pointer:fine)]:hover:before:bg-muted/50">
+            <div className="group relative isolate flex-1 before:absolute before:inset-1.5 before:-z-10 before:rounded-[calc(1rem-0.375rem-1px)] before:outline-(--focus) before:-outline-offset-2 has-focus-visible:before:outline-2 [@media(hover:hover)_and_(pointer:fine)]:hover:before:bg-muted/50 active:before:bg-muted!">
               <div className="flex items-start gap-3 px-4 py-3.5">
                 <div className="min-w-0 flex-1">
                   <h2

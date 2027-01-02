@@ -73,7 +73,10 @@ type EditedFilesItemProps<F extends EditedFile> = DiffProps<F> &
   };
 
 const focusRing =
-  "outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2";
+  "outline-[color-mix(in_oklab,var(--ring),var(--foreground)_30%)] focus-visible:outline-2 focus-visible:-outline-offset-2";
+
+const tip =
+  "origin-(--transform-origin) rounded-md bg-foreground text-xs text-background transition-[scale,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:transition-none data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none forced-colors:border";
 
 const GRAY_LABEL = "bg-foreground/8 text-foreground/70";
 
@@ -235,17 +238,70 @@ function FileTypeIcon({
   );
 }
 
+const compact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  roundingMode: "trunc",
+});
+const inFull = (count: number) => count;
+const inShort = (count: number) =>
+  count < 10_000 ? count : compact.format(count);
+
 function ChangeCounts({ added, removed }: { added: number; removed: number }) {
+  return <Counts added={added} removed={removed} write={inFull} />;
+}
+
+function Counts({
+  added,
+  removed,
+  write,
+}: {
+  added: number;
+  removed: number;
+  write: (count: number) => ReactNode;
+}) {
   return (
     <span dir="ltr" data-slot="change-counts" className="shrink-0 tabular-nums">
       {added > 0 && (
-        <span className="text-emerald-800 dark:text-emerald-400">+{added}</span>
+        <span className="text-emerald-800 dark:text-emerald-400">
+          +{write(added)}
+        </span>
       )}
       {added > 0 && removed > 0 && " "}
       {removed > 0 && (
-        <span className="text-rose-700 dark:text-rose-400">−{removed}</span>
+        <span className="text-rose-700 dark:text-rose-400">
+          −{write(removed)}
+        </span>
       )}
     </span>
+  );
+}
+
+function TotalCounts({ added, removed }: { added: number; removed: number }) {
+  const counts = (
+    <span aria-hidden="true">
+      <Counts added={added} removed={removed} write={inShort} />
+    </span>
+  );
+  if (inShort(added) === added && inShort(removed) === removed) return counts;
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render={counts} />
+      <Tooltip.Portal>
+        <Tooltip.Positioner sideOffset={4} className="z-50">
+          <Tooltip.Popup
+            data-slot="edited-files-total"
+            aria-hidden="true"
+            className={cn(tip, "px-2 py-1.5 tabular-nums")}
+          >
+            <bdi dir="ltr">
+              {[added && `+${added}`, removed && `−${removed}`]
+                .filter(Boolean)
+                .join(" ")}
+            </bdi>
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
   );
 }
 
@@ -333,7 +389,7 @@ const VIEWER_CSS = [
   "[data-line-type=change-addition]:before{color:var(--diffs-fg-number-addition-override)}",
   "[data-line-type=change-deletion]:before{color:var(--diffs-fg-number-deletion-override)}",
   "[data-code]{scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--diffs-fg) 45%,var(--diffs-bg)) transparent}",
-  "[data-code]:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}",
+  "[data-code]:focus-visible{outline:2px solid color-mix(in oklab,var(--ring),var(--foreground) 30%);outline-offset:-2px}",
 ].join("");
 
 let themed = false;
@@ -571,7 +627,7 @@ function FileChanges<F extends EditedFile>({
           ref={retry}
           variant="outline"
           size="sm"
-          className="relative after:absolute after:inset-x-0 after:-inset-y-1"
+          className="relative after:absolute after:inset-x-0 after:-inset-y-[5px]"
           processing={processing}
           onClick={() => {
             setRetrying(true);
@@ -636,7 +692,7 @@ function FileChanges<F extends EditedFile>({
               data-slot="edited-file-focus"
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-0 z-[5] hidden outline-2 -outline-offset-2 outline-ring peer-focus-visible:block",
+                "pointer-events-none absolute inset-0 z-[5] hidden outline-2 -outline-offset-2 outline-[color-mix(in_oklab,var(--ring),var(--foreground)_30%)] peer-focus-visible:block",
                 rounded,
               )}
             />
@@ -1024,7 +1080,10 @@ function EditedFilesItem<F extends EditedFile>({
           >
             <Tooltip.Popup
               data-slot="edited-file-path"
-              className="max-w-[min(28rem,var(--available-width))] origin-(--transform-origin) overflow-hidden rounded-md bg-foreground text-xs break-all text-background transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:transition-none data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none forced-colors:border"
+              className={cn(
+                tip,
+                "max-w-[min(28rem,var(--available-width))] overflow-hidden break-all",
+              )}
             >
               <FullPath file={file} tone="tooltip" />
             </Tooltip.Popup>
@@ -1124,9 +1183,7 @@ function EditedFiles<F extends EditedFile>({
         </FrameTitle>
         {total && (
           <span className="ms-auto me-9 flex shrink-0 text-sm @max-[18.5rem]/edited-files:me-8">
-            <span aria-hidden="true">
-              <ChangeCounts added={total.added} removed={total.removed} />
-            </span>
+            <TotalCounts added={total.added} removed={total.removed} />
             <span className="sr-only">
               {`Lines added: ${total.added}, removed: ${total.removed}`}
             </span>
@@ -1154,7 +1211,7 @@ function EditedFiles<F extends EditedFile>({
           <Button
             variant="outline"
             size="sm"
-            className="relative after:absolute after:inset-x-0 after:-inset-y-1"
+            className="relative after:absolute after:inset-x-0 after:-inset-y-[5px]"
             onClick={() => {
               flushSync(() => setAll(true));
               list.current?.children[shown.length]

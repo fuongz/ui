@@ -1,4 +1,4 @@
-Items button, kbd, spinner and tabs, and the phake-theme tokens: based on shadcn/ui,
+Items button, kbd, select, spinner and tabs, and the phake-theme tokens: based on shadcn/ui,
 https://github.com/shadcn-ui/ui
 
 MIT License

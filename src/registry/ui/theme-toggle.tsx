@@ -175,6 +175,7 @@ function ThemeToggle({
   variant = "outline",
   size = "icon",
   onClick,
+  className,
   ...props
 }: ThemeToggleProps) {
   const dark = useSyncExternalStore<boolean | undefined>(
@@ -236,6 +237,10 @@ function ThemeToggle({
         aria-label={name}
         title={name}
         onClick={cycle}
+        className={cn(
+          size === "icon" && "relative after:absolute after:-inset-[3px]",
+          className as string | undefined,
+        )}
         {...props}
       >
         <span className="grid">

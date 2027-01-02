@@ -222,7 +222,7 @@ export function Toc({ sections }: { sections: TocSection[] }) {
                 href={`#${id}`}
                 aria-current={id === current ? "location" : undefined}
                 onClick={(event) => jump(event, id)}
-                className="flex min-h-8 items-center rounded-md px-2 py-1 text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
+                className="flex min-h-8 pointer-coarse:min-h-10 items-center rounded-md px-2 py-1 text-muted-foreground transition-colors duration-150 hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
               >
                 {/* The unseen bold copy holds the line's width. */}
                 <span

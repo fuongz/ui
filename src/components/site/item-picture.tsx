@@ -1,21 +1,22 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
+import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon";
 import { cn } from "cn";
-import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Icon } from "#/components/site/icon";
 import { t } from "#/content/en";
 import { setMode, useMode } from "#/lib/theme";
-import { Button } from "#/registry/ui/button";
+import { Button, buttonVariants } from "#/registry/ui/button";
 import { Frame, FrameHeader, FramePanel } from "#/registry/ui/frame";
 import { Kbd, KbdGroup } from "#/registry/ui/kbd";
 import { Spinner } from "#/registry/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/registry/ui/tabs";
 import { ThemeToggle } from "#/registry/ui/theme-toggle";
 
-// Kbd's `data-held` look, while the pointer is over the showcase.
-const sunkKey =
-  "arrow-point:translate-y-px arrow-point:border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.395_-_0.185)_c_h)] arrow-point:bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] arrow-point:pb-0 arrow-point:shadow-none motion-reduce:arrow-point:translate-y-0 motion-reduce:arrow-point:pb-0.5";
+// What the cards do is in styles/home-motion.css: `data-press` marks a key the
+// wave and a card may push down, `data-beat` its turn on its card.
 
 // Nothing is pressed here, so <LiveKeys /> leaves these keys alone: the empty
 // `data-key` matches no key.
@@ -23,17 +24,22 @@ function ShownKeys() {
   return (
     <>
       <KbdGroup>
-        <Kbd data-key="" className={sunkKey}>
-          ⌘
-        </Kbd>
-        <Kbd data-key="" className={cn(sunkKey, "arrow-point:delay-[80ms]")}>
-          K
-        </Kbd>
+        {["⌘", "K"].map((name, index) => (
+          <Kbd key={name} data-key="" data-press="key" data-beat={index + 1}>
+            {name}
+          </Kbd>
+        ))}
       </KbdGroup>
       {/* A flat key is the showcase's gray, so these sit on the page's color. */}
       <KbdGroup className="rounded-lg bg-background p-1">
-        {["⇧", "⌘", "P"].map((name) => (
-          <Kbd key={name} data-key="" variant="flat">
+        {["⇧", "⌘", "P"].map((name, index) => (
+          <Kbd
+            key={name}
+            data-key=""
+            data-press="flat"
+            data-beat={index + 3}
+            variant="flat"
+          >
             {name}
           </Kbd>
         ))}
@@ -42,22 +48,23 @@ function ShownKeys() {
   );
 }
 
+// The keys a card types on its own, by their turn.
+const TYPED: Record<string, number> = { T: 1, U: 2, H: 3, J: 4, I: 5 };
+
+const liveKey = (name: string) => (
+  <Kbd key={name} data-press="key" data-beat={TYPED[name]}>
+    {name}
+  </Kbd>
+);
+
 // The site mounts <LiveKeys /> once, and it finds these by their text.
 function HeldKeys() {
   return (
     <>
       <span className="flex flex-col items-center gap-1">
-        <KbdGroup>
-          {["T", "Y", "U", "I"].map((name) => (
-            <Kbd key={name}>{name}</Kbd>
-          ))}
-        </KbdGroup>
+        <KbdGroup>{["T", "Y", "U", "I"].map(liveKey)}</KbdGroup>
         {/* One key fewer, centred: half a key off the row above. */}
-        <KbdGroup>
-          {["G", "H", "J"].map((name) => (
-            <Kbd key={name}>{name}</Kbd>
-          ))}
-        </KbdGroup>
+        <KbdGroup>{["G", "H", "J"].map(liveKey)}</KbdGroup>
       </span>
       <p className="text-center text-sm text-balance text-muted-foreground">
         {t.home.keysHint}
@@ -67,7 +74,7 @@ function HeldKeys() {
 }
 
 // 44px tall to hit.
-const taller = "relative after:absolute after:inset-x-0 after:-inset-y-1";
+const taller = "relative after:absolute after:inset-x-0 after:-inset-y-[3px]";
 
 function Buttons() {
   const [state, setState] = useState<"idle" | "working" | "done">("idle");
@@ -81,6 +88,8 @@ function Buttons() {
   return (
     <span className="flex flex-wrap items-center justify-center gap-2">
       <Button
+        data-press="button"
+        data-beat="1"
         variant="outline"
         size="lg"
         className={taller}
@@ -89,6 +98,8 @@ function Buttons() {
         {t.demo.button.names.outline}
       </Button>
       <Button
+        data-press="button"
+        data-beat="2"
         size="lg"
         className={taller}
         processing={state === "working"}
@@ -104,20 +115,10 @@ function Buttons() {
   );
 }
 
-// Stopped until asked: a mouse over the showcase runs them, a tap runs them for
-// a while, and so does keyboard focus on the card's link, for as long as it
-// stays. Important, or the snake's `motion-safe:animate-spin` shorthand starts
-// it.
-const stopped =
-  "[&:not(li:has(:focus-visible)_*)]:[animation-play-state:paused]! [&:not(li:has(:focus-visible)_*)]:**:[animation-play-state:paused]";
-
+// Stopped until asked. A mouse or keyboard focus on the card runs them once,
+// from styles/home-motion.css; a finger has neither, so a tap runs them for a
+// while.
 function Spinners() {
-  const [over, setOver] = useState(false);
-  // Also on a move: a mouse that was there before the page came alive never
-  // enters.
-  const point = (event: PointerEvent) => {
-    if (event.pointerType !== "touch") setOver(true);
-  };
   // Counted, so that each tap starts the time again.
   const [taps, setTaps] = useState(0);
 
@@ -129,14 +130,11 @@ function Spinners() {
 
   return (
     // Fills the showcase. A finger that scrolls ends in `pointercancel`, so it
-    // is no tap; a finger has no hover to run them with.
+    // is no tap.
     <span
+      data-act="spin"
+      data-tapped={taps ? "" : undefined}
       className="-mx-2 -my-6 flex flex-1 flex-wrap content-center items-center justify-center gap-6 self-stretch px-2 py-6"
-      onPointerEnter={point}
-      onPointerMove={point}
-      onPointerLeave={(event) => {
-        if (event.pointerType !== "touch") setOver(false);
-      }}
       onPointerUp={(event) => {
         if (event.pointerType !== "mouse") setTaps((count) => count + 1);
       }}
@@ -149,7 +147,6 @@ function Spinners() {
           aria-label={undefined}
           className={cn(
             "size-7 motion-reduce:animate-none motion-reduce:**:animate-none",
-            !over && !taps && stopped,
             // The frame it rests on: at 0 a snake or a split is a single dot.
             (variant === "snake" || variant === "split") &&
               "**:[animation-delay:-0.7s]",
@@ -168,6 +165,8 @@ function Theme() {
   const mode = useMode();
   return (
     <ThemeToggle
+      data-press="button"
+      data-beat="1"
       value={mode}
       onValueChange={setMode}
       getLabel={t.home.themeDemo}
@@ -188,7 +187,8 @@ function Settings() {
       <TabsList
         activateOnFocus
         aria-label={text.settings}
-        className="justify-center bg-foreground/5 dark:bg-muted"
+        // Equal widths, so the pill's next place is its own width along.
+        className="grid grid-cols-3 bg-foreground/5 dark:bg-muted"
       >
         {tabs.map(({ name }) => (
           <TabsTrigger key={name} value={name}>
@@ -222,46 +222,65 @@ function Parts() {
   );
 }
 
-// The accordion's key, latched down under an open row.
-const latched =
-  "translate-y-px border-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.345_-_0.14)_c_h)] bg-[oklch(from_var(--card)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.15_-_0.055)_c_h)] pb-0 shadow-none";
+function RowHead({ title, open }: { title: string; open?: boolean }) {
+  return (
+    <div className="flex h-11 items-center gap-3 px-3">
+      {title}
+      <Kbd
+        data-key=""
+        data-part={open ? "key-closes" : "key-opens"}
+        className="ms-auto size-6 px-0 text-muted-foreground"
+      >
+        <span data-part={open ? "chevron-closes" : "chevron-opens"}>
+          <Icon icon={ArrowDown01Icon} className="size-4" />
+        </span>
+      </Kbd>
+    </div>
+  );
+}
 
-// Two still rows: one closed, its key up, and one open.
+const rowBody =
+  "h-7 truncate px-3 text-xs font-normal text-muted-foreground leading-5";
+
+// Two rows, the second open. The card opens the first instead, and the second
+// moves down into the room its own text leaves.
 function Rows() {
   const [closed, open] = t.demo.accordion.rows;
+  const [opens, closes] = t.demo.accordion.bodies;
   return (
     <Frame className="w-44 max-w-full bg-foreground/5 dark:bg-muted">
-      <FramePanel className="divide-y p-0 text-sm font-medium">
-        {[closed, open].map((row) => (
-          <div key={row} className="flex h-11 items-center gap-3 px-3">
-            {row}
-            <Kbd
-              data-key=""
-              className={cn(
-                "ms-auto size-6 px-0 text-muted-foreground",
-                row === open && latched,
-              )}
-            >
-              <Icon
-                icon={ArrowDown01Icon}
-                className={cn("size-4", row === open && "rotate-180")}
-              />
-            </Kbd>
+      <FramePanel data-act="accordion" className="p-0 text-sm font-medium">
+        <RowHead title={closed} />
+        <div className="relative">
+          <div
+            data-part="body-opens"
+            className={cn(rowBody, "absolute inset-x-0 top-0")}
+          >
+            {opens}
           </div>
-        ))}
+          <div data-part="rows-below">
+            <div className="border-t">
+              <RowHead title={open} open />
+            </div>
+            <div data-part="body-closes" className={rowBody}>
+              {closes}
+            </div>
+          </div>
+        </div>
       </FramePanel>
     </Frame>
   );
 }
 
-// A still card: its title and two closed rows, each with its key up.
+// A card: its title and two closed rows, each with its key up. The second file
+// takes another name while the card plays.
 function Edited() {
-  const { title, rows } = t.demo.editedFiles;
+  const { title, rows, renamed } = t.demo.editedFiles;
   return (
     <Frame className="w-52 max-w-full bg-foreground/5 dark:bg-muted">
       <FrameHeader className="text-sm font-medium">{title}</FrameHeader>
       <FramePanel className="divide-y p-0 text-sm">
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <div key={row.name} className="flex h-9 items-center gap-3 px-3">
             <Icon
               icon={File01Icon}
@@ -272,7 +291,24 @@ function Edited() {
                   : "text-(--file-icon-blue)",
               )}
             />
-            <span className="min-w-0 flex-1 truncate">{row.name}</span>
+            {index === 1 ? (
+              <span
+                data-act="rename"
+                className="relative min-w-0 flex-1 overflow-clip"
+              >
+                <span data-part="name-old" className="block truncate">
+                  {row.name}
+                </span>
+                <span
+                  data-part="name-new"
+                  className="absolute inset-0 truncate"
+                >
+                  {renamed}
+                </span>
+              </span>
+            ) : (
+              <span className="min-w-0 flex-1 truncate">{row.name}</span>
+            )}
             <span className="tabular-nums">
               <span className="text-emerald-800 dark:text-emerald-400">
                 {row.added}
@@ -281,7 +317,11 @@ function Edited() {
                 {row.removed}
               </span>
             </span>
-            <Kbd data-key="" className="size-6 px-0 text-muted-foreground">
+            <Kbd
+              data-key=""
+              data-press="key"
+              className="size-6 px-0 text-muted-foreground"
+            >
               <Icon icon={ArrowDown01Icon} className="size-4" />
             </Kbd>
           </div>
@@ -291,33 +331,70 @@ function Edited() {
   );
 }
 
-// A still palette: the field, the highlighted row and one below it.
+// A palette at its real sizes: the field, the highlighted row and two below it.
+// It takes some of the showcase's padding, so its card is no taller.
 function Palette() {
   return (
-    <div className="w-52 max-w-full overflow-hidden rounded-xl border bg-popover text-sm shadow-lg">
-      <div className="flex h-9 items-center gap-2 px-3.5 text-muted-foreground">
-        <Icon icon={Search01Icon} className="size-3.5 shrink-0" />
+    <div className="-my-3 w-56 max-w-full overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-popover text-sm shadow-xl">
+      <div className="flex h-12 items-center gap-3 px-4.5 text-muted-foreground">
+        <Icon icon={Search01Icon} className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{t.demo.palette.search}</span>
         <KbdGroup>
-          <Kbd data-key="" variant="flat">
-            ⌘
-          </Kbd>
-          <Kbd data-key="" variant="flat">
-            K
-          </Kbd>
+          {["⌘", "K"].map((name) => (
+            <Kbd key={name} data-key="" data-press="flat" variant="flat">
+              {name}
+            </Kbd>
+          ))}
         </KbdGroup>
       </div>
-      <div className="px-1.5 pb-1.5">
-        {t.demo.palette.rows.map((row, index) => (
+      <div data-act="palette" className="relative isolate px-2 pb-2">
+        <div
+          data-part="highlight"
+          className="absolute inset-x-2 top-0 -z-10 h-9 rounded-[max(0px,calc(var(--radius)*1.6_-_0.5rem_-_1px))] bg-foreground/8 before:absolute before:inset-y-2 before:start-0.5 before:w-0.5 before:rounded-full before:bg-foreground forced-colors:border"
+        />
+        {t.demo.palette.rows.map((row) => (
+          <div key={row} className="truncate px-2.5 py-2">
+            {row}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// A select: its key latched down, and the open list under it.
+function Choices() {
+  const { chosen, rows } = t.demo.select;
+  return (
+    <div
+      data-act="select"
+      className="flex w-44 max-w-full flex-col gap-1 text-sm"
+    >
+      <span
+        data-part="trigger"
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "pointer-events-none justify-between ps-3 pe-3 [--key-fill:var(--key-hover)]",
+        )}
+      >
+        {chosen}
+        <Icon icon={UnfoldMoreIcon} className="text-muted-foreground" />
+      </span>
+      <div
+        data-part="list"
+        className="rounded-[calc(var(--radius)*1.2)] border bg-popover p-1 shadow-sm dark:border-foreground/25 dark:shadow-none"
+      >
+        {rows.map((row) => (
           <div
             key={row}
             className={cn(
-              "truncate rounded-md px-2 py-1.5",
-              index === 0 &&
-                "relative bg-foreground/8 before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground forced-colors:border",
+              "flex min-h-8 items-center justify-between rounded-[calc(var(--radius)*1.2-0.25rem-1px)] px-2 py-1.5",
+              row === chosen &&
+                "relative bg-foreground/8 before:absolute before:inset-y-2 before:start-0.5 before:w-0.5 before:rounded-full before:bg-foreground forced-colors:border",
             )}
           >
             {row}
+            {row === chosen && <Icon icon={Tick02Icon} className="size-4" />}
           </div>
         ))}
       </div>
@@ -352,6 +429,7 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   accordion: { content: <Rows />, hidden: true },
   "edited-files": { content: <Edited />, hidden: true },
   "command-palette": { content: <Palette />, hidden: true },
+  select: { content: <Choices />, hidden: true },
 };
 
 // The radius is the card's, less its border and the margin here.
@@ -365,7 +443,7 @@ export function ItemShowcase({ name }: { name: string }) {
       aria-hidden={hidden || undefined}
       data-showcase={name}
       data-frame={name}
-      className="group relative m-1.5 mb-0 flex min-h-48 flex-col items-center justify-center gap-4 rounded-[calc(1rem-0.375rem-1px)] bg-muted px-2 py-6 dark:bg-muted/40"
+      className="relative m-1.5 mb-0 flex min-h-48 flex-col items-center justify-center gap-4 rounded-[calc(1rem-0.375rem-1px)] bg-muted px-2 py-6 dark:bg-muted/40"
     >
       {content}
     </div>

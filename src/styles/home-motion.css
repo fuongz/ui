@@ -1,0 +1,623 @@
+/* The home page's two motions: one wave down the keys on load, and each card
+   acting out its component under a mouse or keyboard focus. Every time and
+   curve of both is in this file.
+
+   A performance is one transition of a number from 0 to .001, on an easing that
+   takes it to 1 on the way (1000 times the end value) and back. So it runs once,
+   ends where it began, and needs no keyframes: when the pointer leaves, the
+   number drops to 0 and the ordinary transitions ease each part back from
+   wherever it is. lib/home-wave.ts only sets `data-wave` and takes it off. */
+
+/* A card plays: under a mouse, or with keyboard focus anywhere in it. Not while
+   someone is using the real component in it, and not while the page changes.
+   Keyboard focus on the theme key is using it: Enter must turn its own icons. */
+@custom-variant card-act {
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) and (pointer: fine) {
+      &:is(
+        [data-card]:hover:not(
+            :has(
+              [data-showcase]
+                :is(button, [tabindex]):is(:active, :focus:not(:focus-visible)),
+              [data-showcase="theme-toggle"] button:focus-visible
+            )
+          ):not(:is(html:active-view-transition-type(page) *))
+          *
+      ) {
+        @slot;
+      }
+    }
+    &:is(
+      [data-card]:has(:focus-visible):not(
+          :has(
+            [data-showcase]
+              :is(button, [tabindex]):is(:active, :focus:not(:focus-visible)),
+            [data-showcase="theme-toggle"] button:focus-visible
+          )
+        ):not(:is(html:active-view-transition-type(page) *))
+        *
+    ) {
+      @slot;
+    }
+  }
+}
+/* A key with a part to play, by the wave or by its card. */
+@custom-variant key-down {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-wave] {
+      @slot;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &[data-beat]:is(
+        [data-card]:hover:not(
+            :has(
+              [data-showcase]
+                :is(button, [tabindex]):is(:active, :focus:not(:focus-visible)),
+              [data-showcase="theme-toggle"] button:focus-visible
+            )
+          ):not(:is(html:active-view-transition-type(page) *))
+          *
+      ) {
+        @slot;
+      }
+    }
+    &[data-beat]:is(
+      [data-card]:has(:focus-visible):not(
+          :has(
+            [data-showcase]
+              :is(button, [tabindex]):is(:active, :focus:not(:focus-visible)),
+            [data-showcase="theme-toggle"] button:focus-visible
+          )
+        ):not(:is(html:active-view-transition-type(page) *))
+        *
+    ) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  /* Before a card starts, so that a pointer crossing the grid starts none. */
+  --act-wait: 100ms;
+
+  /* The wave: first key down to last key up, and one key's press. */
+  --wave-span: 1000ms;
+  --wave-press: 150ms;
+
+  /* The components' own curves and times. */
+  --act-curve: cubic-bezier(0.23, 1, 0.32, 1);
+  --act-return: 150ms;
+  --act-slide: 200ms;
+
+  /* A key: down at once, held, up over the last 100ms (of the wave's, 75ms).
+     The number is the whole press, in ms. */
+  --pulse-200: linear(0, 1000 0% 50%, 563 62.5%, 250 75%, 63 87.5%, 1);
+  --pulse-250: linear(0, 1000 0% 60%, 563 70%, 250 80%, 63 90%, 1);
+  --pulse-300: linear(0, 1000 0% 66.7%, 563 75%, 250 83.3%, 63 91.7%, 1);
+  --pulse-400: linear(0, 1000 0% 75%, 563 81.3%, 250 87.5%, 63 93.8%, 1);
+  --pulse-500: linear(0, 1000 0% 80%, 563 85%, 250 90%, 63 95%, 1);
+
+  /* There and back. Tabs, accordion and rename: 200ms out and 200ms home on
+     --act-curve. */
+  --slide-time: 900ms;
+  --slide-round: linear(
+    0,
+    398 2.2%,
+    682 4.4%,
+    843 6.7%,
+    949 10%,
+    986 13.3%,
+    999 17.8%,
+    1000 22.2% 77.8%,
+    602 80%,
+    318 82.2%,
+    157 84.4%,
+    51 87.8%,
+    14 91.1%,
+    1 95.6%,
+    1
+  );
+  /* The theme's icons: 250ms each way, on their own swap's curve. */
+  --flip-time: 800ms;
+  --flip-round: linear(
+    0,
+    272 3.1%,
+    488 6.3%,
+    655 9.4%,
+    831 14.1%,
+    934 18.8%,
+    991 25%,
+    1000 31.3% 68.8%,
+    728 71.9%,
+    512 75%,
+    345 78.1%,
+    169 82.8%,
+    66 87.5%,
+    9 93.8%,
+    1
+  );
+  /* The select: closes in 200ms, opens again in 250ms. */
+  --shut-time: 700ms;
+  --shut-round: linear(
+    0,
+    398 2.9%,
+    682 5.7%,
+    843 8.6%,
+    949 12.9%,
+    986 17.1%,
+    999 22.9%,
+    1000 28.6% 64.3%,
+    602 67.9%,
+    318 71.4%,
+    157 75%,
+    51 80.4%,
+    14 85.7%,
+    1 92.9%,
+    1
+  );
+  /* The palette's highlight jumps, a row at a time: down, down, up, up. */
+  --steps-time: 900ms;
+  --steps-round: linear(
+    0,
+    0 0% 16%,
+    1000 16% 38%,
+    2000 38% 68%,
+    1000 68% 84%,
+    1 84%,
+    1
+  );
+  /* The spinners run this long, then stop where they are. */
+  --spin-time: 1200ms;
+}
+
+/* Who plays when: `--at` from the card's start, `--beat` long. */
+
+/* Button: outline, then default. */
+[data-showcase="button"] {
+  [data-beat="1"] {
+    --at: 0ms;
+    --beat: 250ms;
+    --pulse: var(--pulse-250);
+  }
+  [data-beat="2"] {
+    --at: 300ms;
+    --beat: 300ms;
+    --pulse: var(--pulse-300);
+  }
+}
+/* Kbd: ⌘K, K released just before ⌘; then ⇧⌘P, held together. */
+[data-showcase="kbd"] {
+  [data-beat="1"] {
+    --at: 0ms;
+    --beat: 400ms;
+    --pulse: var(--pulse-400);
+  }
+  [data-beat="2"] {
+    --at: 110ms;
+    --beat: 250ms;
+    --pulse: var(--pulse-250);
+  }
+  [data-beat="3"] {
+    --at: 450ms;
+    --beat: 500ms;
+    --pulse: var(--pulse-500);
+  }
+  [data-beat="4"] {
+    --at: 530ms;
+    --beat: 400ms;
+    --pulse: var(--pulse-400);
+  }
+  [data-beat="5"] {
+    --at: 640ms;
+    --beat: 250ms;
+    --pulse: var(--pulse-250);
+  }
+}
+/* Live keys: T, U, H typed, then J with I. */
+[data-showcase="live-keys"] {
+  [data-beat] {
+    --beat: 200ms;
+    --pulse: var(--pulse-200);
+  }
+  [data-beat="1"] {
+    --at: 0ms;
+  }
+  [data-beat="2"] {
+    --at: 160ms;
+  }
+  [data-beat="3"] {
+    --at: 300ms;
+  }
+  [data-beat="4"] {
+    --at: 500ms;
+    --beat: 400ms;
+    --pulse: var(--pulse-400);
+  }
+  [data-beat="5"] {
+    --at: 600ms;
+    --beat: 300ms;
+    --pulse: var(--pulse-300);
+  }
+}
+/* Theme toggle: the key, and the icons turn as it comes up. */
+[data-showcase="theme-toggle"] [data-beat] {
+  --at: 0ms;
+  --beat: 200ms;
+  --pulse: var(--pulse-200);
+}
+
+/* Keys. One of --down (its card) and --wave presses it. */
+@property --down {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --wave {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* A card's own timeline, read by the parts inside. */
+@property --act {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The wave. The gaps close up as it goes, so it reads as one run. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-press][data-wave] {
+    --wave-x: calc(var(--wave-i) / max(1, var(--wave-n) - 1));
+    --wave-at: calc(
+      (var(--wave-span) - var(--wave-press)) *
+      var(--wave-x) *
+      (1.3 - 0.3 * var(--wave-x))
+    );
+    --wave: 0.001;
+    transition: --wave var(--wave-press) var(--pulse-200) var(--wave-at);
+  }
+}
+
+/* A card's keys. The list leaves out what the press changes, so that goes
+   down at once; on the way out the component's own transition is back. */
+[data-press][data-beat] {
+  @variant card-act {
+    --down: 0.001;
+    transition:
+      --down var(--beat) var(--pulse) calc(var(--act-wait) + var(--at)),
+      --wave var(--wave-press) var(--pulse-200) var(--wave-at, 0s),
+      color var(--act-return),
+      opacity var(--act-return);
+  }
+}
+
+/* A button's lip takes the hover color, and its depth follows --p. As a color
+   of its own it can fade while the depth moves: a transition on box-shadow
+   would trail the press. */
+@property --press-lip {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+/* Set at all times, so that it never fades in from nothing. */
+[data-press="button"] {
+  --press-lip: var(--key-lip);
+}
+/* The Button card's colors fade on hover as the component's own do. */
+[data-showcase="button"] [data-press] {
+  @variant card-act {
+    transition:
+      --down var(--beat) var(--pulse) calc(var(--act-wait) + var(--at)),
+      --wave var(--wave-press) var(--pulse-200) var(--wave-at, 0s),
+      --press-lip var(--act-return) var(--ease-out),
+      background-color var(--act-return) var(--ease-out),
+      border-color var(--act-return) var(--ease-out),
+      color var(--act-return),
+      opacity var(--act-return);
+  }
+}
+
+/* The looks of a pressed key, between up (0) and down (1). Not a key a finger
+   or a real keyboard has down. */
+[data-press="key"]:not([data-held]) {
+  @variant key-down {
+    --p: min(1, max(var(--down), var(--wave)));
+    translate: 0 calc(var(--p) * 1px);
+    padding-bottom: calc((1 - var(--p)) * 2px);
+    border-color: color-mix(
+      in oklab,
+      oklch(
+        from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.195 - 0.085)
+          c h
+      ),
+      oklch(
+          from var(--card)
+            calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.395 - 0.185) c h
+        )
+        calc(var(--p) * 100%)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--card),
+      oklch(
+          from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.2 - 0.1) c
+            h
+        )
+        calc(var(--p) * 100%)
+    );
+    box-shadow: inset 0 calc((var(--p) - 1) * 2px) 0 0
+      oklch(
+        from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.11 - 0.05) c
+          h
+      );
+  }
+}
+[data-press="flat"]:not([data-held]) {
+  @variant key-down {
+    --p: min(1, max(var(--down), var(--wave)));
+    translate: 0 calc(var(--p) * 1px);
+    color: color-mix(
+      in oklab,
+      var(--muted-foreground),
+      var(--foreground) calc(var(--p) * 100%)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--muted),
+      oklch(
+          from var(--muted)
+            calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.24 - 0.12) c h
+        )
+        calc(var(--p) * 100%)
+    );
+  }
+}
+[data-press="button"]:not(:active, :disabled, [aria-busy]) {
+  @variant key-down {
+    --p: min(1, max(var(--down), var(--wave)));
+    translate: 0 calc(var(--p) * 1px);
+    padding-bottom: calc((1 - var(--p)) * 2px);
+    box-shadow: inset 0 calc((var(--p) - 1) * 2px) 0 0 var(--press-lip);
+  }
+}
+
+/* Tabs: the pill goes to the next tab and back; from the last, to the one
+   before. The three are as wide as each other. */
+[data-showcase="tabs"] [data-slot="tabs-indicator"] {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(
+      calc(var(--act) * var(--way, 1) * var(--side, 1) * (100% + 2px))
+    );
+    transition:
+      transform var(--act-slide) var(--act-curve),
+      translate var(--slide, 0s) var(--act-curve),
+      top var(--rise) ease-out var(--rise),
+      box-shadow var(--rise) ease-out var(--rise),
+      background-color var(--rise) ease-out var(--rise),
+      border-color var(--rise) ease-out var(--rise);
+  }
+  @variant card-act {
+    --act: 0.001;
+    transition:
+      --act var(--slide-time) var(--slide-round) var(--act-wait),
+      translate var(--slide, 0s) var(--act-curve),
+      top var(--rise) ease-out var(--rise),
+      box-shadow var(--rise) ease-out var(--rise),
+      background-color var(--rise) ease-out var(--rise),
+      border-color var(--rise) ease-out var(--rise);
+  }
+}
+/* Right to left, the next tab is the other way. */
+[dir="rtl"] [data-showcase="tabs"] [data-slot="tabs-indicator"] {
+  --side: -1;
+}
+[data-showcase="tabs"]
+  [data-slot="tabs-list"]:has(
+    [data-slot="tabs-trigger"]:nth-child(3)[data-active]
+  )
+  [data-slot="tabs-indicator"] {
+  --way: -1;
+}
+
+/* Theme toggle: the other side's icon turns in and out again. The theme stays.
+   The same turns as the component's own swap. */
+[data-showcase="theme-toggle"] [data-press] {
+  @variant card-act {
+    --act: 0.001;
+    transition:
+      --act var(--flip-time) var(--flip-round) calc(var(--act-wait) + 150ms),
+      --down var(--beat) var(--pulse) var(--act-wait),
+      --wave var(--wave-press) var(--pulse-200) var(--wave-at, 0s),
+      color var(--act-return),
+      opacity var(--act-return);
+  }
+}
+[data-showcase="theme-toggle"] [data-theme-icon="light"] {
+  @variant card-act {
+    transition: none;
+    rotate: calc(var(--act) * 90deg);
+    scale: calc(1 - var(--act) * 0.5);
+    opacity: calc(1 - var(--act));
+    &:is(.dark *) {
+      rotate: calc((1 - var(--act)) * 90deg);
+      scale: calc(0.5 + var(--act) * 0.5);
+      opacity: var(--act);
+    }
+  }
+}
+[data-showcase="theme-toggle"] [data-theme-icon="dark"] {
+  @variant card-act {
+    transition: none;
+    rotate: calc((var(--act) - 1) * 90deg);
+    scale: calc(0.5 + var(--act) * 0.5);
+    opacity: var(--act);
+    &:is(.dark *) {
+      rotate: calc(var(--act) * -90deg);
+      scale: calc(1 - var(--act) * 0.5);
+      opacity: calc(1 - var(--act));
+    }
+  }
+}
+
+/* Accordion: the closed row opens and the open one closes, in the same room. */
+[data-act="accordion"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--slide-time) var(--slide-round) var(--act-wait);
+  }
+}
+[data-part="rows-below"] {
+  translate: 0 calc(min(1, var(--act)) * 1.75rem);
+}
+[data-part="body-opens"] {
+  clip-path: inset(0 0 calc((1 - min(1, var(--act))) * 100%) 0);
+}
+[data-part="body-closes"] {
+  clip-path: inset(0 0 calc(min(1, var(--act)) * 100%) 0);
+}
+[data-part="chevron-opens"] {
+  rotate: calc(min(1, var(--act)) * 180deg);
+}
+[data-part="chevron-closes"] {
+  rotate: calc((1 - min(1, var(--act))) * 180deg);
+}
+[data-part^="key-"] {
+  --p: clamp(0, var(--act) * 20 - 0.02, 1);
+  translate: 0 calc(var(--p) * 1px);
+  padding-bottom: calc((1 - var(--p)) * 2px);
+  border-color: color-mix(
+    in oklab,
+    oklch(
+      from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.195 - 0.085) c
+        h
+    ),
+    oklch(
+        from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.345 - 0.14)
+          c h
+      )
+      calc(var(--p) * 100%)
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--card),
+    oklch(
+        from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.15 - 0.055)
+          c h
+      )
+      calc(var(--p) * 100%)
+  );
+  box-shadow: inset 0 calc((var(--p) - 1) * 2px) 0 0
+    oklch(
+      from var(--card) calc(l + clamp(0, (0.4 - l) * 1000, 1) * 0.11 - 0.05) c h
+    );
+}
+[data-part="key-closes"] {
+  --p: calc(1 - clamp(0, var(--act) * 20 - 0.02, 1));
+}
+
+/* Edited files: a file takes a new name, and takes the old one back. */
+[data-act="rename"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--slide-time) var(--slide-round) var(--act-wait);
+  }
+}
+[data-part="name-old"] {
+  translate: 0 calc(min(1, var(--act)) * -100%);
+}
+[data-part="name-new"] {
+  translate: 0 calc((1 - min(1, var(--act))) * 100%);
+}
+
+/* Command palette: the highlight moves by rows, with no glide, as it does
+   under the arrow keys. */
+[data-act="palette"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--steps-time) var(--steps-round) var(--act-wait);
+  }
+}
+[data-part="highlight"] {
+  translate: 0 calc(var(--act) * 2.25rem);
+}
+
+/* Select: the list closes, its key comes up; pressed again, it opens. */
+[data-act="select"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--shut-time) var(--shut-round) var(--act-wait);
+  }
+}
+[data-part="list"] {
+  transform-origin: top;
+  scale: calc(1 - min(1, var(--act)) * 0.05);
+  opacity: calc(1 - var(--act));
+}
+[data-part="trigger"] {
+  padding-bottom: calc(min(1, var(--act)) * 2px);
+  box-shadow: inset 0 calc(min(1, var(--act)) * -2px) 0 0 var(--key-lip);
+}
+
+/* Parts read from a timeline: while it runs they follow it as it is, and when
+   it is dropped they ease home. */
+[data-part="rows-below"],
+[data-part="body-opens"],
+[data-part="body-closes"],
+[data-part="chevron-opens"],
+[data-part="chevron-closes"],
+[data-part^="key-"],
+[data-part="name-old"],
+[data-part="name-new"],
+[data-part="list"],
+[data-part="trigger"] {
+  transition:
+    translate var(--act-slide) var(--act-curve),
+    rotate var(--act-slide) var(--act-curve),
+    scale var(--act-slide) var(--act-curve),
+    opacity var(--act-slide) var(--act-curve),
+    clip-path var(--act-slide) var(--act-curve),
+    padding var(--act-return) var(--act-curve),
+    border-color var(--act-return) var(--act-curve),
+    background-color var(--act-return) var(--act-curve),
+    box-shadow var(--act-return) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}
+
+/* Spinners: stopped, and run once for a card that plays. `--spin-gate` takes
+   up the running only after the wait; `--spin-state` ends it. A tap on a touch
+   screen runs them by itself (item-picture.tsx). Important, or the snake's
+   `animate-spin` shorthand starts it. */
+[data-showcase="spinner"] {
+  --spin-state: running;
+  --spin-gate: paused;
+}
+[data-act="spin"]:not([data-tapped]) [data-slot="spinner"],
+[data-act="spin"]:not([data-tapped]) [data-slot="spinner"] * {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat the shorthand */
+  animation-play-state: paused !important;
+}
+[data-act="spin"] {
+  @variant card-act {
+    --spin-state: paused;
+    --spin-gate: var(--spin-state);
+    transition:
+      --spin-state 0s var(--spin-time) allow-discrete,
+      --spin-gate 0s var(--act-wait) allow-discrete;
+  }
+}
+[data-act="spin"]:not([data-tapped]) [data-slot="spinner"],
+[data-act="spin"]:not([data-tapped]) [data-slot="spinner"] * {
+  @variant card-act {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat the rule above */
+    animation-play-state: var(--spin-gate) !important;
+  }
+}
+
+/* The page change pictures each card as it rests. */
+/* biome-ignore lint/style/noDescendingSpecificity: both are important */
+html:active-view-transition-type(page) [data-showcase] * {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat every rule above */
+  transition: none !important;
+}

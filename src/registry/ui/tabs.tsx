@@ -30,12 +30,12 @@ const tabsListVariants = cva(
 );
 
 const pillTrigger =
-  "h-7 rounded-md px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 after:absolute after:inset-x-0 after:-inset-y-2 forced-colors:data-active:underline data-[orientation=vertical]:h-11 data-[orientation=vertical]:after:inset-y-0";
+  "min-h-7 rounded-md px-2.5 py-1 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 after:absolute after:inset-x-0 after:-inset-y-2 forced-colors:data-active:underline data-[orientation=vertical]:min-h-11 data-[orientation=vertical]:after:inset-y-0";
 
 const keyTrigger = [
   pillTrigger,
   "[--key-base:var(--background)] [--key-down:oklch(from_var(--key-base)_calc(l_+_clamp(0,(0.4_-_l)*1000,1)*0.2_-_0.1)_c_h)] dark:[--key-base:oklch(from_var(--muted)_calc(l_+_0.06)_c_h)]",
-  "pb-0.5 [transition:color_150ms,padding_0s_100ms] not-data-active:not-data-disabled:not-active:hover:bg-foreground/5 active:not-data-disabled:pb-0 active:not-data-disabled:text-foreground active:not-data-disabled:[transition:color_150ms] motion-reduce:active:not-data-disabled:pb-0.5",
+  "pt-[3px] pb-[5px] [transition:color_150ms,padding_0s_100ms] not-data-active:not-data-disabled:not-active:hover:bg-foreground/5 active:not-data-disabled:pt-1 active:not-data-disabled:pb-1 active:not-data-disabled:text-foreground active:not-data-disabled:[transition:color_150ms] motion-reduce:active:not-data-disabled:pt-[3px] motion-reduce:active:not-data-disabled:pb-[5px]",
   "before:pointer-events-none before:absolute before:inset-x-0 before:top-px before:-bottom-px before:-z-5 before:rounded-[inherit] before:border before:border-[oklch(from_var(--key-down)_calc(l_+_clamp(0,(0.5_-_l)*1000,1)*0.195_-_0.085)_c_h)] before:bg-(--key-down) before:opacity-0 before:[transition:opacity_100ms_ease-out_100ms]",
   "active:not-data-disabled:before:opacity-100 active:not-data-disabled:before:[transition:none] motion-reduce:before:inset-y-0 motion-reduce:before:[transition:none]",
 ].join(" ");
@@ -49,7 +49,7 @@ const keyIndicator = [
 const triggerVariants: Record<Variant, string> = {
   default: keyTrigger,
   ghost: `${pillTrigger} transition-colors duration-150`,
-  line: "h-11 rounded-sm px-1 font-medium transition-colors duration-150 data-[orientation=vertical]:px-3",
+  line: "min-h-11 rounded-sm px-1 py-1.5 font-medium transition-colors duration-150 data-[orientation=vertical]:px-3",
 };
 
 const indicatorVariants: Record<Variant, string> = {
@@ -127,7 +127,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex min-w-11 cursor-pointer items-center justify-center gap-1.5 text-sm whitespace-nowrap outline-ring hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground data-[orientation=vertical]:justify-start motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex min-w-11 cursor-pointer items-center justify-center gap-1.5 text-center text-sm whitespace-normal wrap-break-word select-none outline-[color-mix(in_oklab,var(--ring),var(--foreground)_30%)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground data-[orientation=vertical]:justify-start data-[orientation=vertical]:text-start motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         triggerVariants[variant],
         className,
       )}
@@ -141,7 +141,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
     <TabsPrimitive.Panel
       data-slot="tabs-content"
       className={cn(
-        "min-w-0 flex-1 text-sm outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+        "min-w-0 flex-1 text-sm outline-[color-mix(in_oklab,var(--ring),var(--foreground)_30%)] focus-visible:outline-2 focus-visible:outline-offset-2",
         className,
       )}
       {...props}

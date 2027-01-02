@@ -12,6 +12,14 @@ const attributes = (el: Element) =>
     .sort();
 
 describe("Button", () => {
+  test("no size pads one physical side", () => {
+    for (const size of sizes) {
+      const { unmount } = render(<Button size={size}>Save</Button>);
+      expect(screen.getByRole("button").className).not.toMatch(/(^| |:)p[lr]-/);
+      unmount();
+    }
+  });
+
   for (const variant of variants) {
     for (const size of sizes) {
       test(`${variant} ${size} renders and takes className and props`, () => {

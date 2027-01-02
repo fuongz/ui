@@ -274,6 +274,68 @@ describe("EditedFiles", () => {
     ).toBeUndefined();
   });
 
+  test("a total of 10,000 or more is shortened, never rounded up", async () => {
+    const header = async (added: number, removed: number) => {
+      const { container, unmount } = render(
+        card([
+          file({ added, removed }),
+          file({ path: "b", added: 0, removed: 0 }),
+        ]),
+      );
+      await wait();
+      const box = container.querySelector("[data-slot=frame-header]");
+      const found = [
+        box?.querySelector("[data-slot=change-counts]")?.textContent,
+        box?.querySelector("span.sr-only")?.textContent,
+        container.querySelector("li [data-slot=change-counts]")?.textContent,
+      ];
+      unmount();
+      return found;
+    };
+    expect(await header(9999, 10_000)).toEqual([
+      "+9999 −10K",
+      "Lines added: 9999, removed: 10000",
+      "+9999 −10000",
+    ]);
+    expect((await header(12_999, 128_400))[0]).toBe("+12K −128K");
+    expect((await header(999_999, 1_290_000))[0]).toBe("+999K −1.2M");
+  });
+
+  test("a shortened total has the full one in a tooltip, and no tab stop", async () => {
+    const total = async (added: number, removed: number) => {
+      const view = render(
+        card([
+          file({ added, removed }),
+          file({ path: "b", added: 0, removed: 0 }),
+        ]),
+      );
+      await wait();
+      const header = view.container.querySelector(
+        "[data-slot=frame-header]",
+      ) as HTMLElement;
+      const shown = header.querySelector(
+        "[data-slot=change-counts]",
+      )?.parentElement;
+      return { header, shown: shown as HTMLElement, unmount: view.unmount };
+    };
+    const plain = await total(9999, 12);
+    expect(plain.shown.getAttributeNames()).toEqual(["aria-hidden"]);
+    plain.unmount();
+
+    const { header, shown } = await total(12_999, 0);
+    expect(header.querySelector("[tabindex], button, a")).toBeNull();
+    expect(shown.getAttribute("aria-hidden")).toBe("true");
+    await act(async () => {
+      fireEvent.pointerEnter(shown, { pointerType: "mouse" });
+      fireEvent.mouseEnter(shown);
+      fireEvent.mouseMove(shown);
+    });
+    await act(() => new Promise((done) => setTimeout(done, 700)));
+    const tip = document.querySelector("[data-slot=edited-files-total]");
+    expect(tip?.textContent).toBe("+12999");
+    expect(tip?.getAttribute("aria-hidden")).toBe("true");
+  });
+
   test("a row's name says all it shows", async () => {
     render(
       card(

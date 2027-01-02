@@ -27,7 +27,7 @@ function Kbd({
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex w-fit items-center justify-center gap-1 px-1.5 font-sans text-xs leading-none font-medium transition-[background-color,border-color,box-shadow,color,translate] duration-75 ease-out motion-reduce:transition-none data-held:translate-y-px motion-reduce:data-held:translate-y-0 forced-colors:data-held:bg-[Highlight] forced-colors:data-held:border-[Highlight] forced-colors:data-held:text-[HighlightText] forced-colors:data-held:[forced-color-adjust:none] [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex w-fit items-center justify-center gap-1 px-1.5 font-sans text-xs leading-none font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,translate] duration-75 ease-out motion-reduce:transition-none data-held:translate-y-px motion-reduce:data-held:translate-y-0 forced-colors:data-held:bg-[Highlight] forced-colors:data-held:border-[Highlight] forced-colors:data-held:text-[HighlightText] forced-colors:data-held:[forced-color-adjust:none] [&_svg:not([class*='size-'])]:size-3",
         variants[variant],
         inButton,
         className,

@@ -65,7 +65,8 @@ export function CopyButton({
         <Button
           variant="outline"
           size="xs"
-          className="col-start-1 row-start-1"
+          // 28px to look at, 44px to hit.
+          className="relative col-start-1 row-start-1 after:absolute after:-inset-x-px after:-inset-y-[9px]"
           onClick={copy}
         >
           {/* All three stay mounted, so the icon cross-fades. */}
@@ -74,7 +75,7 @@ export function CopyButton({
               <Icon
                 key={s}
                 icon={ICONS[s]}
-                className={`col-start-1 row-start-1 transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${s === state ? "" : "scale-25 opacity-0 blur-xs"}`}
+                className={`col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${s === state ? "" : "scale-50 opacity-0 blur-xs"}`}
               />
             ))}
           </span>

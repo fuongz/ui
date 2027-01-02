@@ -42,10 +42,11 @@ depends = ["build"]
 run = "bun test"
 
 [tasks.gate]
-description = "build, class check, lint, typecheck; stops at the first failure"
+description = "build, class and hit area checks, lint, typecheck; stops at the first failure"
 run = [
   "mise run build",
   "bun scripts/check-classes.ts",
+  "bun scripts/check-hit-areas.ts",
   "mise run lint",
   "mise run typecheck",
 ]

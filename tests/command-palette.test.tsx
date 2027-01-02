@@ -185,7 +185,7 @@ describe("Command Palette", () => {
       throw new Error(`a status inside the listbox: ${child.textContent}`);
   });
 
-  test("a row is named by its text; one with none needs a value", async () => {
+  test("a row is named by its text", async () => {
     const row = (children: ReactNode) => (
       <Command>
         <CommandInput />
@@ -213,11 +213,286 @@ describe("Command Palette", () => {
     await key("Enter");
     expect(ran).toEqual(["Calendar", "Calendar 2"]);
     view.unmount();
-    const quiet = spyOn(console, "error").mockImplementation(() => {});
-    expect(() => render(row(<svg aria-hidden="true" />))).toThrow(
-      "needs a value",
+  });
+
+  for (const [what, value, children] of [
+    ["only an icon", undefined, <svg key="icon" aria-hidden="true" />],
+    ["an empty name", undefined, "  "],
+    ['value=""', "", "Shown"],
+  ] as const) {
+    test(`a row with ${what} gets an id as its value, and says so`, async () => {
+      const errors = spyOn(console, "error").mockImplementation(() => {});
+      render(
+        <Command>
+          <CommandInput />
+          <CommandList>
+            <CommandItem value={value} onSelect={run}>
+              {children}
+            </CommandItem>
+          </CommandList>
+        </Command>,
+      );
+      expect(errors.mock.calls).toEqual([
+        ["A CommandItem with no text needs a value."],
+      ]);
+      await key("Enter");
+      expect(ran).toEqual([screen.getByRole("option").id]);
+      // The made-up value is not searched.
+      await type(screen.getByRole("option").id);
+      expect(names()).toEqual([]);
+      errors.mockRestore();
+    });
+  }
+
+  test("a production build says nothing about a row with no name", () => {
+    const errors = spyOn(console, "error").mockImplementation(() => {});
+    const mode = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      render(
+        <Command>
+          <CommandList>
+            <CommandItem value="" />
+          </CommandList>
+        </Command>,
+      );
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      if (mode === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = mode;
+      errors.mockRestore();
+    }
+  });
+
+  const twins = (
+    <Command>
+      <CommandInput />
+      <CommandList>
+        {["first", "second", "third"].map((which) => (
+          <CommandItem
+            key={which}
+            data-which={which}
+            onSelect={() => run(which)}
+          >
+            Untitled
+          </CommandItem>
+        ))}
+      </CommandList>
+      <CommandBar />
+    </Command>
+  );
+  const which = () =>
+    document.getElementById(
+      input().getAttribute("aria-activedescendant") ?? "none",
+    )?.dataset.which;
+
+  test("rows with one name: ↓ and ↑ walk all of them", async () => {
+    render(twins);
+    const seen = [which()];
+    for (const name of ["ArrowDown", "ArrowDown", "ArrowUp", "ArrowUp"]) {
+      await key(name);
+      seen.push(which());
+    }
+    expect(seen).toEqual(["first", "second", "third", "second", "first"]);
+  });
+
+  test("rows with one name: the pointer and Enter take that row", async () => {
+    render(twins);
+    const [, second] = screen.getAllByRole("option") as HTMLElement[];
+    for (const clientX of [1, 2])
+      await act(async () => {
+        fireEvent.mouseMove(second as HTMLElement, { clientX, clientY: 1 });
+      });
+    expect(which()).toBe("second");
+    expect(selected()).toHaveLength(1);
+    await key("Enter");
+    expect(ran).toEqual(["second"]);
+  });
+
+  test("rows with one name: each opens its own actions, and back", async () => {
+    render(
+      <Command>
+        <CommandInput />
+        <CommandList>
+          {["one", "two"].map((which) => (
+            <CommandItem
+              key={which}
+              data-which={which}
+              actions={<CommandItem>Delete {which}</CommandItem>}
+            >
+              Untitled
+            </CommandItem>
+          ))}
+        </CommandList>
+      </Command>,
     );
-    quiet.mockRestore();
+    await key("ArrowDown");
+    await key("ArrowRight");
+    expect(names()).toEqual(["Delete two"]);
+    await key("Escape");
+    expect(which()).toBe("two");
+  });
+
+  test("a row you give an id can open its actions", async () => {
+    render(
+      <Command>
+        <CommandInput />
+        <CommandList>
+          <CommandItem id="mine" actions={<CommandItem>Inside</CommandItem>}>
+            Outer
+          </CommandItem>
+        </CommandList>
+      </Command>,
+    );
+    expect(selected()).toEqual(["Outer"]);
+    await key("Enter");
+    expect(names()).toEqual(["Inside"]);
+  });
+
+  test("⋯ opens its own row's actions and leaves the row alone", async () => {
+    render(
+      <Command>
+        <CommandInput />
+        <CommandList actionsLabel="More">
+          <CommandItem onSelect={run}>Plain</CommandItem>
+          <CommandItem disabled actions={<CommandItem>No</CommandItem>}>
+            Off
+          </CommandItem>
+          <CommandItem
+            onSelect={run}
+            actions={<CommandItem>Rename</CommandItem>}
+          >
+            Report
+          </CommandItem>
+        </CommandList>
+      </Command>,
+    );
+    const more = screen.getByRole("button", { name: "More" });
+    expect(more.getAttribute("aria-describedby")).toBe(option("Report").id);
+    expect(option("Report").contains(more)).toBe(false);
+    expect(option("Report").textContent).toBe("Report");
+    expect(more.tabIndex).toBe(-1);
+    // A mouse never sees it.
+    expect(more.classList).toContain("hidden");
+    expect(more.classList).toContain("pointer-coarse:flex");
+    expect(fireEvent.mouseDown(more)).toBe(false);
+    await act(async () => void fireEvent.click(more));
+    expect(names()).toEqual(["Rename"]);
+    expect(ran).toEqual([]);
+    expect(document.activeElement).toBe(input());
+    await key("Escape");
+    expect(active()).toBe("Report");
+  });
+
+  test("a long label in the bar can be cut, the key cannot", () => {
+    render(<Inline />);
+    const button = screen.getByRole("button", { name: "Open" });
+    expect(button.classList).toContain("min-w-0");
+    expect(button.querySelector("span")?.className).toBe("truncate");
+    expect(button.querySelector("kbd")?.classList).toContain("shrink-0");
+    expect(button.parentElement?.classList).toContain("max-w-full");
+  });
+
+  const barTip = () =>
+    document.querySelector("[data-slot=command-bar-tooltip]");
+  // Base UI opens at once for keyboard focus only.
+  const focusBar = async (button: HTMLElement) => {
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    await act(async () => button.focus());
+    await act(() => new Promise((done) => setTimeout(done, 20)));
+  };
+  const cut = (button: HTMLElement, full: number) => {
+    const text = button.querySelector("span") as HTMLElement;
+    Object.defineProperty(text, "clientWidth", {
+      configurable: true,
+      value: 100,
+    });
+    Object.defineProperty(text, "scrollWidth", {
+      configurable: true,
+      value: full,
+    });
+  };
+
+  test("a label in the bar has a tooltip only when cut off", async () => {
+    render(<Inline />);
+    const button = screen.getByRole("button", { name: "Open" });
+    cut(button, 100);
+    await focusBar(button);
+    expect(barTip()).toBeNull();
+    await act(async () => button.blur());
+    cut(button, 200);
+    await focusBar(button);
+    expect(barTip()?.textContent).toBe("Open");
+    expect(barTip()?.getAttribute("aria-hidden")).toBe("true");
+    expect(document.activeElement).toBe(button);
+    // Another row, another label: the old one does not stay, nor come back.
+    await key("ArrowDown");
+    expect(button.textContent).toContain("Run");
+    expect(barTip()?.textContent ?? "").not.toContain("Run");
+    expect(button.hasAttribute("data-popup-open")).toBe(false);
+    await key("ArrowUp");
+    expect(button.hasAttribute("data-popup-open")).toBe(false);
+  });
+
+  for (const from of ["the field", "the button"]) {
+    test(`one Escape from ${from} closes the dialog over a tooltip`, async () => {
+      render(<Dialogged />);
+      await press("Opener");
+      const button = screen.getByRole("button", { name: "Open" });
+      cut(button, 200);
+      await focusBar(button);
+      expect(barTip()).not.toBeNull();
+      if (from === "the field") await act(async () => input().focus());
+      await act(async () => {
+        fireEvent.keyDown(from === "the field" ? input() : button, {
+          key: "Escape",
+        });
+      });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  }
+
+  test("with a keyboard over the page, the dialog takes the room left", async () => {
+    const own = Object.getOwnPropertyDescriptor(window, "visualViewport");
+    const heard = new Set<() => void>();
+    const view = {
+      height: 800,
+      scale: 1,
+      addEventListener: (_: string, run: () => void) => heard.add(run),
+      removeEventListener: (_: string, run: () => void) => heard.delete(run),
+    };
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      value: view,
+    });
+    Object.defineProperty(document.documentElement, "clientHeight", {
+      configurable: true,
+      value: 800,
+    });
+    try {
+      render(<Dialogged />);
+      await press("Opener");
+      const room = () =>
+        screen.getByRole("dialog").style.getPropertyValue("--command-room");
+      const resize = (height: number, scale = 1) => {
+        Object.assign(view, { height, scale });
+        for (const run of heard) run();
+      };
+      expect(room()).toBe("");
+      resize(450);
+      expect(room()).toBe("450px");
+      // Pinched in, with no keyboard.
+      resize(400, 2);
+      expect(room()).toBe("");
+      resize(800);
+      expect(room()).toBe("");
+      await press("Close");
+      expect(heard.size).toBe(0);
+    } finally {
+      Reflect.deleteProperty(document.documentElement, "clientHeight");
+      if (own) Object.defineProperty(window, "visualViewport", own);
+      else Reflect.deleteProperty(window, "visualViewport");
+    }
   });
 
   test("the first enabled row is active, with no slide yet", () => {
@@ -228,14 +503,13 @@ describe("Command Palette", () => {
     expect(slides()).toBe(false);
   });
 
-  test("arrows skip disabled rows, stop at the ends and slide", async () => {
+  test("arrows skip disabled rows, stop at the ends and jump", async () => {
     render(<Inline />);
     await key("ArrowUp");
     expect(active()).toBe("Alpha");
     await key("ArrowDown");
     expect(active()).toBe("Bravo");
-    expect(slides()).toBe(true);
-    expect(highlight().classList).toContain("motion-reduce:transition-none");
+    expect(slides()).toBe(false);
     await key("ArrowDown");
     await key("ArrowDown");
     expect(active()).toBe("Đà Nẵng");
@@ -331,12 +605,18 @@ describe("Command Palette", () => {
     await move("Bravo", 5);
     expect(active()).toBe("Bravo");
     expect(slides()).toBe(true);
+    expect(highlight().classList).toContain("motion-reduce:transition-none");
     await key("ArrowUp");
+    expect(slides()).toBe(false);
     // The same place again, as a browser may report when rows move under it.
     await move("Bravo", 5);
     expect(active()).toBe("Alpha");
     await move("Off", 9);
     expect(active()).toBe("Alpha");
+    // Back to the mouse, back to the slide.
+    await move("Bravo", 12);
+    expect(active()).toBe("Bravo");
+    expect(slides()).toBe(true);
   });
 
   test("a disabled row never runs", async () => {
@@ -466,7 +746,14 @@ describe("Command Palette", () => {
     await key("Enter");
     expect(names()).toEqual(["Copy", "More", "Delete"]);
     await press("Back");
-    await press("Actions");
+    // The bar's, not the row's ⋯.
+    await act(async () => {
+      fireEvent.click(
+        screen
+          .getAllByRole("button", { name: "Actions" })
+          .find((el) => el.closest("[data-slot=command-bar]")) as HTMLElement,
+      );
+    });
     expect(names()).toEqual(["Copy", "More", "Delete"]);
     await press("Back");
     await act(async () => {

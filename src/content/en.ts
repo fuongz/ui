@@ -144,6 +144,10 @@ export const t = {
       "multiple-accordion.tsx": "Several open",
       "basic-edited-files.tsx": "Basic",
       "rows-edited-files.tsx": "In your own accordion",
+      "basic-select.tsx": "Basic",
+      "form-select.tsx": "In a form",
+      "groups-select.tsx": "Groups",
+      "multiple-select.tsx": "Pick several",
       "next-themes.tsx": "With next-themes",
       "own-store.tsx": "With your own store",
     } as Record<string, string>,
@@ -201,7 +205,10 @@ export const t = {
       names: { default: "Default", outline: "Outline" },
       working: "Working…",
     },
-    accordion: { rows: ["Shipping", "Returns"] },
+    accordion: {
+      rows: ["Shipping", "Returns"],
+      bodies: ["Ships in two days.", "30-day returns."],
+    },
     frame: { header: "Header", panel: "Panel" },
     editedFiles: {
       title: "2 files edited",
@@ -209,8 +216,13 @@ export const t = {
         { name: "button.tsx", added: "+3", removed: "−2" },
         { name: "theme.ts", added: "+12", removed: "" },
       ],
+      renamed: "tokens.ts",
     },
-    palette: { search: "Search", rows: ["Calendar", "Search emoji"] },
+    palette: {
+      search: "Search",
+      rows: ["Calendar", "Search emoji", "Calculator"],
+    },
+    select: { chosen: "Banana", rows: ["Apple", "Banana", "Cherry"] },
     tabs: {
       settings: "Settings",
       account: { name: "Account", body: "Your name and email." },
@@ -253,6 +265,7 @@ export const props: Record<string, ExportDoc[]> = {
   button: [
     {
       name: "Button",
+      about: "The label never wraps, so keep it short.",
       inherits: "Takes all Base UI Button props.",
       props: [
         {
@@ -382,6 +395,120 @@ export const props: Record<string, ExportDoc[]> = {
     {
       name: "tabsListVariants",
       about: "Returns the list’s classes for a variant.",
+      props: [],
+    },
+  ],
+  select: [
+    {
+      name: "Select",
+      about:
+        "Holds the value. It reads each item’s text from the SelectItem elements inside it.",
+      note: "With no items to show, set disabled.",
+      inherits:
+        "Takes all Base UI Select Root props, such as value, onValueChange, multiple, name, required, disabled and items.",
+      props: [],
+    },
+    {
+      name: "SelectTrigger",
+      about:
+        "The button that opens the list. It needs a label or an aria-label.",
+      inherits: "Takes all Base UI Select Trigger props.",
+      props: [
+        {
+          name: "size",
+          type: '"xs" | "sm" | "default" | "lg"',
+          default: '"default"',
+          about: "Height: 28, 32, 36 or 40px, as on Button.",
+        },
+      ],
+    },
+    {
+      name: "SelectValue",
+      about: "The chosen text, or the placeholder when nothing is chosen.",
+      inherits: "Takes all Base UI Select Value props, such as placeholder.",
+      props: [],
+    },
+    {
+      name: "SelectContent",
+      about: "The list that opens.",
+      inherits: "Takes all Base UI Select Popup props.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          default: '"bottom"',
+          about: "Side of the button to open on.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "4",
+          about: "Gap from the button, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"start"',
+          about: "How the list lines up with the button.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "0",
+          about: "Moves the list along that edge, in pixels.",
+        },
+        {
+          name: "alignItemWithTrigger",
+          type: "boolean",
+          default: "false",
+          about:
+            "Lays the chosen item over the button, as shadcn does by default. The four props above don’t apply then. On touch or near the edge of the screen the list still opens below.",
+        },
+        {
+          name: "position",
+          type: '"item-aligned" | "popper"',
+          about:
+            "For code written for Radix: item-aligned is the same as alignItemWithTrigger.",
+        },
+      ],
+    },
+    {
+      name: "SelectGroup",
+      about: "Items that belong together.",
+      inherits: "Takes all Base UI Select Group props.",
+      props: [],
+    },
+    {
+      name: "SelectLabel",
+      about: "The group’s heading. Use it inside a SelectGroup.",
+      inherits: "Takes all Base UI Select Group Label props.",
+      props: [],
+    },
+    {
+      name: "SelectItem",
+      about: "One choice. An icon inside it shows in the button too.",
+      inherits:
+        "Takes all Base UI Select Item props, such as value and disabled.",
+      props: [],
+    },
+    {
+      name: "SelectSeparator",
+      about: "A line between groups.",
+      inherits: "Takes all Base UI Select Separator props.",
+      props: [],
+    },
+    {
+      name: "SelectScrollUpButton",
+      about:
+        "Scrolls up while the mouse is over it. SelectContent already has one.",
+      inherits: "Takes all Base UI Select Scroll Up Arrow props.",
+      props: [],
+    },
+    {
+      name: "SelectScrollDownButton",
+      about:
+        "Scrolls down while the mouse is over it. SelectContent already has one.",
+      inherits: "Takes all Base UI Select Scroll Down Arrow props.",
       props: [],
     },
   ],
@@ -552,7 +679,7 @@ export const props: Record<string, ExportDoc[]> = {
           type: "boolean",
           default: "true",
           about:
-            "Set false to filter the rows yourself, for example on a server. Submenus still filter their own rows.",
+            "Set false to filter the rows yourself, for example on a server or with thousands of rows. Submenus still filter their own rows.",
         },
       ],
     },
@@ -647,6 +774,13 @@ export const props: Record<string, ExportDoc[]> = {
           default: '"Has actions: press the right arrow key"',
           about: "Screen reader hint for rows with a submenu.",
         },
+        {
+          name: "actionsLabel",
+          type: "string",
+          default: '"Actions"',
+          about:
+            "Name of the ⋯ button that rows with a submenu get on touch screens.",
+        },
       ],
     },
     {
@@ -677,7 +811,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "value",
           type: "string",
           about:
-            "Name used for search and passed to onSelect. Must be unique in its list. Without it, the row’s label is used.",
+            "Name used for search and passed to onSelect. Without it, the row’s label is used. Give rows with the same label their own values. In a server component, set it on a row with a hint, description or shortcut.",
         },
         {
           name: "keywords",
@@ -704,7 +838,7 @@ export const props: Record<string, ExportDoc[]> = {
           name: "actions",
           type: "ReactNode",
           about:
-            "Rows of this row’s submenu. Open it with →, a right click or the bar. Enter works too if there’s no onSelect.",
+            "Rows of this row’s submenu. Open it with →, a right click, the bar or, on touch screens, ⋯. Enter works too if there’s no onSelect.",
         },
         {
           name: "crumb",

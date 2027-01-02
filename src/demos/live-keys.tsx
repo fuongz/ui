@@ -44,7 +44,7 @@ export default function LiveKeysDemo() {
         <input
           aria-label="Type here to test keys"
           placeholder="Type here"
-          className="h-9 w-full max-w-56 min-w-0 rounded-lg border border-input bg-background px-3 text-base placeholder:text-muted-foreground sm:text-sm"
+          className="h-9 w-full max-w-56 min-w-0 rounded-lg border border-input bg-background px-3 text-base placeholder:text-muted-foreground sm:pointer-fine:text-sm"
         />
         <Button kbd={["⌘", "↵"]}>Send</Button>
       </div>

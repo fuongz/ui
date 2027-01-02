@@ -45,7 +45,7 @@ export function Preview({
       className="flex min-h-48 scroll-mt-4 flex-col"
     >
       <Tabs value={view} onValueChange={setView} className="flex-1 gap-0">
-        <FrameHeader className="pl-1">
+        <FrameHeader className="ps-1">
           {/* Seen only without scripts, where there are no tabs. */}
           <h2
             id={heading}

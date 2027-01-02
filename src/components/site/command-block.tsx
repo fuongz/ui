@@ -33,7 +33,8 @@ export function CommandBlock({
       render={<Frame render={<figure />} />}
       className="block"
     >
-      <FrameHeader render={<figcaption />} className="pl-1">
+      {/* Wrapped, the two rows' 44px hit areas need this room. */}
+      <FrameHeader render={<figcaption />} className="gap-y-4 ps-1">
         <TabsList
           activateOnFocus
           aria-label={t.item.manager}

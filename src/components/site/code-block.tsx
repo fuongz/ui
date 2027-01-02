@@ -219,7 +219,7 @@ export function CodeBody({
             <Icon
               data-icon="inline-end"
               icon={ArrowDown01Icon}
-              className={`transition-transform duration-150 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+              className={`transition-[rotate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
             />
           </Button>
         </div>

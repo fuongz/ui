@@ -11,7 +11,7 @@ export function CreditLine({ credits }: { credits: Credit[] }) {
           <a
             key={part.href}
             href={part.href}
-            className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+            className="text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
           >
             {part.text}
           </a>

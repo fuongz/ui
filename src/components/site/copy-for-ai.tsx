@@ -29,10 +29,10 @@ export function useCopyForAI(markdown: string) {
 
   const button = (
     // The click is the button's own, on its way up: a new try takes the last
-    // failure's text away. The span also gives the button 44px to hit.
+    // failure's text away.
     <span
       ref={root}
-      className="contents [&_button]:relative [&_button]:after:absolute [&_button]:after:-inset-x-px [&_button]:after:-inset-y-[9px]"
+      className="contents"
       onClickCapture={() => setShown(false)}
     >
       <CopyButton
@@ -59,7 +59,7 @@ export function useCopyForAI(markdown: string) {
         readOnly
         value={markdown}
         spellCheck={false}
-        className="block h-48 w-full rounded-md border border-input bg-background p-3 font-mono text-base sm:text-sm"
+        className="block h-48 w-full rounded-lg border border-input bg-background p-3 font-mono text-base sm:pointer-fine:text-sm"
       />
       <Button
         variant="outline"

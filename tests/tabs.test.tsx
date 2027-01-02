@@ -167,7 +167,7 @@ describe("Tabs", () => {
       expect(marker().classList.contains(mark)).toBe(true);
       // 44px to hit: by the tab itself, or by what reaches past it.
       expect(
-        tab("A").classList.contains(variant ? "h-11" : "after:-inset-y-2"),
+        tab("A").classList.contains(variant ? "min-h-11" : "after:-inset-y-2"),
       ).toBe(true);
       unmount();
     }
@@ -182,7 +182,7 @@ describe("Tabs", () => {
     for (const box of ["bg-muted", "p-1"])
       expect(list.classList.contains(box)).toBe(false);
     expect(list.className).not.toContain("rounded");
-    for (const shared of ["h-7", "after:-inset-y-2"])
+    for (const shared of ["min-h-7", "after:-inset-y-2"])
       expect(tab("A").classList.contains(shared)).toBe(true);
     expect(tab("A").className).not.toContain("before:");
     expect(marker().className).not.toContain("shadow-");
@@ -198,9 +198,8 @@ describe("Tabs", () => {
       expect(marker().classList.contains(`${sunk}${name}`)).toBe(true);
     for (const el of [tab("A"), tab("B")]) {
       for (const name of [
-        "active:not-data-disabled:pb-0",
         "active:not-data-disabled:before:opacity-100",
-        "motion-reduce:active:not-data-disabled:pb-0.5",
+        "motion-reduce:active:not-data-disabled:pb-[5px]",
       ])
         expect(el.classList.contains(name)).toBe(true);
       // Base UI measures the tab as drawn, so a moved tab would move the key.
@@ -227,8 +226,33 @@ describe("Tabs", () => {
     );
     const list = screen.getByRole("tablist");
     expect(list.classList.contains("bg-muted")).toBe(false);
-    expect(tab("A").classList.contains("h-7")).toBe(false);
+    expect(tab("A").classList.contains("min-h-7")).toBe(true);
     expect(list.parentElement?.classList.contains("flex")).toBe(false);
+  });
+
+  test("a long label wraps, and a pressed tab keeps its height", () => {
+    for (const variant of ["default", "line", "ghost"] as const) {
+      const { unmount } = render(<Example variant={variant} />);
+      const names = tab("A").classList;
+      for (const name of [
+        "whitespace-normal",
+        "wrap-break-word",
+        "select-none",
+      ])
+        expect(names.contains(name)).toBe(true);
+      // A fixed height would cut a second line off.
+      expect([...names].filter((n) => /^h-|:h-/.test(n))).toEqual([]);
+      unmount();
+    }
+    render(<Example />);
+    // The same padding in all, at rest and pressed: only the text moves.
+    for (const name of [
+      "pt-[3px]",
+      "pb-[5px]",
+      "active:not-data-disabled:pt-1",
+      "active:not-data-disabled:pb-1",
+    ])
+      expect(tab("A").classList.contains(name)).toBe(true);
   });
 
   test("the server sends the marker and its script", () => {

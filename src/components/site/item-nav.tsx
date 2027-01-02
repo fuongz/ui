@@ -42,7 +42,7 @@ function ItemNavLink({
       to="/items/$name"
       params={{ name: item.name }}
       aria-label={t.item.pager.linkName(direction, title)}
-      className={`group flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted ${box}`}
+      className={`group flex items-center gap-3 rounded-md border p-3 text-sm transition-[background-color,translate] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted active:translate-y-px active:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_6%)] motion-reduce:active:translate-y-0 ${box}`}
     >
       {side === "previous" && arrow}
       <span className={`min-w-0 flex-1 wrap-anywhere ${text}`}>

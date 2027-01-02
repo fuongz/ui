@@ -29,8 +29,6 @@ export type SearchPaletteProps = {
   onOpenChange: (open: boolean) => void;
   // What was typed before the palette was here.
   arrive: () => string;
-  // A field already stands in its place: fading in from nothing would blink.
-  atOnce: boolean;
   // What had focus when it was asked for.
   from: RefObject<HTMLElement | null>;
   modifier: string;
@@ -76,7 +74,6 @@ export function SearchPalette({
   open,
   onOpenChange,
   arrive,
-  atOnce,
   from,
   modifier,
 }: SearchPaletteProps) {
@@ -190,7 +187,6 @@ export function SearchPalette({
         title={text.name}
         description={text.description}
         closeLabel={text.close}
-        className={atOnce ? "data-starting-style:opacity-100" : undefined}
       >
         <Command ref={attach}>
           <CommandInput
@@ -203,6 +199,7 @@ export function SearchPalette({
           <CommandList
             label={text.results}
             actionsDescription={text.hasActions}
+            actionsLabel={text.actions}
           >
             <CommandEmpty>{text.empty}</CommandEmpty>
             <CommandGroup heading={t.home.components}>
@@ -312,23 +309,25 @@ export function SearchPalette({
       <span aria-live="polite" className="sr-only">
         {said?.message}
       </span>
-      {said?.shown && (
-        <Notice onClose={said.failed ? dismiss : undefined}>
-          <Icon
-            icon={said.failed ? AlertCircleIcon : Tick02Icon}
-            className="mt-0.5 size-4 shrink-0"
-          />
-          <span className="min-w-0 wrap-anywhere">
-            {/* Said by the live region above. */}
-            <span aria-hidden="true">{said.message}</span>
-            {said.failed && (
-              <code ref={command} className="mt-2 block font-mono text-xs">
-                {said.failed}
-              </code>
-            )}
-          </span>
-        </Notice>
-      )}
+      <Notice open={!!said?.shown} onClose={said?.failed ? dismiss : undefined}>
+        {said && (
+          <>
+            <Icon
+              icon={said.failed ? AlertCircleIcon : Tick02Icon}
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span className="min-w-0 wrap-anywhere">
+              {/* Said by the live region above. */}
+              <span aria-hidden="true">{said.message}</span>
+              {said.failed && (
+                <code ref={command} className="mt-2 block font-mono text-xs">
+                  {said.failed}
+                </code>
+              )}
+            </span>
+          </>
+        )}
+      </Notice>
     </>
   );
 }

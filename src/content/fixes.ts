@@ -6,6 +6,24 @@
 export type Fix = { id: string; title: string; about: string; file?: string };
 
 export const fixes: Record<string, Fix[]> = {
+  "command-palette": [
+    {
+      id: "hint-in-the-name",
+      title: "A row’s name includes its hint",
+      about:
+        "Search, `onSelect` and the submenu’s title get `CalendarApp`, not `Calendar`. In a server component, a row can’t tell its label from a `CommandHint`, `CommandDescription` or `CommandShortcut` text inside it. Give such a row a `value`.",
+      file: "row-value.tsx",
+    },
+  ],
+  select: [
+    {
+      id: "trigger-shows-the-value",
+      title: "The button shows the value, not the text",
+      about:
+        "`Select` finds the text in the `SelectItem` elements written inside it. It can’t see items that a component of your own, or a slow server component, adds. In a server component, another component with the same `value` can also take an item’s place. Give `Select` the `items` then.",
+      file: "own-items.tsx",
+    },
+  ],
   "theme-toggle": [
     {
       id: "icon-does-not-turn",
