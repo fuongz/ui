@@ -148,6 +148,29 @@ export const t = {
       "form-select.tsx": "In a form",
       "groups-select.tsx": "Groups",
       "multiple-select.tsx": "Pick several",
+      "basic-input.tsx": "Basic",
+      "form-input.tsx": "In a form",
+      "basic-input-group.tsx": "Basic",
+      "buttons-input-group.tsx": "With a button",
+      "textarea-input-group.tsx": "With a textarea",
+      "basic-checkbox.tsx": "Basic",
+      "form-checkbox.tsx": "In a form",
+      "basic-radio-group.tsx": "Basic",
+      "form-radio-group.tsx": "In a form",
+      "basic-button-group.tsx": "Basic",
+      "nested-button-group.tsx": "Nested",
+      "split-button-group.tsx": "Split button",
+      "text-button-group.tsx": "Text and a field",
+      "vertical-button-group.tsx": "Vertical",
+      "basic-tooltip.tsx": "Basic",
+      "shortcut-tooltip.tsx": "With a shortcut",
+      "basic-dialog.tsx": "Basic",
+      "controlled-dialog.tsx": "Controlled, with a form",
+      "delete-dialog.tsx": "Delete confirmation",
+      "basic-dropdown-menu.tsx": "Basic",
+      "checkbox-dropdown-menu.tsx": "Checkboxes and radios",
+      "links-dropdown-menu.tsx": "Links",
+      "submenu-dropdown-menu.tsx": "Submenu",
       "next-themes.tsx": "With next-themes",
       "own-store.tsx": "With your own store",
     } as Record<string, string>,
@@ -200,6 +223,10 @@ export const t = {
     },
   },
   demo: {
+    input: { label: "Name", placeholder: "Your name", typed: "Ada Byron" },
+    inputGroup: { placeholder: "Search" },
+    checkbox: { rows: ["Email", "Push", "Text"] },
+    radioGroup: { rows: ["Free", "Team", "Business"] },
     motion: { pause: "Pause spinners", play: "Play spinners" },
     button: {
       names: { default: "Default", outline: "Outline" },
@@ -223,6 +250,28 @@ export const t = {
       rows: ["Calendar", "Search emoji", "Calculator"],
     },
     select: { chosen: "Banana", rows: ["Apple", "Banana", "Cherry"] },
+    buttonGroup: { keys: ["Archive", "Report", "Snooze"] },
+    popover: {
+      trigger: "Storage",
+      title: "Storage",
+      body: "8 GB of 10 GB used.",
+    },
+    tooltip: { label: "Copy" },
+    dialog: {
+      title: "Rename file",
+      body: "notes.md",
+      cancel: "Cancel",
+      save: "Save",
+    },
+    dropdownMenu: {
+      rows: ["Rename", "Duplicate", "Share"],
+      more: ["Email", "Link"],
+    },
+    contextMenu: {
+      area: "Right-click here",
+      rows: ["Back", "Reload"],
+      remove: "Delete",
+    },
     tabs: {
       settings: "Settings",
       account: { name: "Account", body: "Your name and email." },
@@ -398,6 +447,182 @@ export const props: Record<string, ExportDoc[]> = {
       props: [],
     },
   ],
+  input: [
+    {
+      name: "Input",
+      about: "A text field. Give it a label or an aria-label.",
+      inherits: "Takes all Base UI Input props.",
+      note: "An empty date, time or file field is muted, like a placeholder. If you set its value through a ref, send an input event after. The border is light by default, below 3:1. For a stronger one, set --input in your theme: it colors fields, checkboxes and radios.",
+      props: [
+        {
+          name: "size",
+          type: '"xs" | "sm" | "default" | "lg"',
+          default: '"default"',
+          about:
+            "Height: 28, 32, 36 or 40px, as on Button. This replaces the native size attribute.",
+        },
+      ],
+    },
+    {
+      name: "inputVariants",
+      about: "Returns the field’s classes for a size.",
+      props: [],
+    },
+  ],
+  "input-group": [
+    {
+      name: "InputGroup",
+      about:
+        "The box drawn as one field. It shows the control’s error and disabled state.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "size",
+          type: '"xs" | "sm" | "default" | "lg"',
+          default: '"default"',
+          about: "Height: 28, 32, 36 or 40px. Its buttons follow.",
+        },
+      ],
+    },
+    {
+      name: "InputGroupAddon",
+      about:
+        "Holds icons, text, keys or buttons. A press on anything but a button focuses the control.",
+      note: "Tab follows the order you write. Write an addon with a button at the start before the input.",
+      inherits: "Takes all <div> props.",
+      props: [
+        {
+          name: "align",
+          type: '"inline-start" | "inline-end" | "block-start" | "block-end"',
+          default: '"inline-start"',
+          about: "Where it sits: beside the control, or above or below it.",
+        },
+      ],
+    },
+    {
+      name: "InputGroupButton",
+      about: "A small button in the field. An icon button needs an aria-label.",
+      inherits: "Takes all Button props.",
+      props: [
+        {
+          name: "size",
+          type: '"xs" | "sm" | "icon" | "icon-xs" | "icon-sm"',
+          about:
+            "Leave it out for text, or use icon for a square: both follow the group’s size. The others are 24 or 28px in any group.",
+        },
+        {
+          name: "variant",
+          type: "as on Button",
+          default: '"ghost"',
+          about: "Button style.",
+        },
+        {
+          name: "type",
+          type: "as on Button",
+          default: '"button"',
+          about: "Use submit to send a form.",
+        },
+      ],
+    },
+    {
+      name: "InputGroupInput",
+      about: "The field’s input.",
+      inherits: "Takes all Input props.",
+      props: [],
+    },
+    {
+      name: "InputGroupText",
+      about: "Quiet text, such as a currency or a domain.",
+      inherits: "Takes all <span> props.",
+      props: [],
+    },
+    {
+      name: "InputGroupTextarea",
+      about:
+        "The field’s textarea. It grows with its text where the browser can.",
+      inherits: "Takes all <textarea> props.",
+      props: [],
+    },
+  ],
+  checkbox: [
+    {
+      name: "Checkbox",
+      about: "A box to tick. Put it in a label, or point a label at its id.",
+      note: "indeterminate shows a minus and stays until you change the prop.",
+      inherits:
+        "Takes all Base UI Checkbox Root props, such as checked, onCheckedChange, indeterminate, name, required, readOnly and disabled.",
+      props: [],
+    },
+    {
+      name: "checkboxVariants",
+      about: "Returns the box’s classes.",
+      props: [],
+    },
+  ],
+  "radio-group": [
+    {
+      name: "RadioGroup",
+      about:
+        "One choice of several. Name it with aria-label or aria-labelledby.",
+      note: "Arrow keys move and choose. In right-to-left pages, wrap the app in Base UI’s DirectionProvider so that ← and → swap.",
+      inherits:
+        "Takes all Base UI Radio Group props, such as value, onValueChange, name, required, readOnly and disabled.",
+      props: [],
+    },
+    {
+      name: "RadioGroupItem",
+      about: "One choice. Put it in a label, or point a label at its id.",
+      inherits: "Takes all Base UI Radio Root props.",
+      props: [],
+    },
+    {
+      name: "radioGroupItemVariants",
+      about: "Returns the button’s classes.",
+      props: [],
+    },
+  ],
+  "button-group": [
+    {
+      name: "ButtonGroup",
+      about: "Joins the buttons, fields and text inside it.",
+      note: "Give it an aria-label. Put groups inside a group to space them apart.",
+      inherits: "Takes all div props.",
+      props: [
+        {
+          name: "orientation",
+          type: '"horizontal" | "vertical"',
+          default: '"horizontal"',
+          about: "A row or a column.",
+        },
+      ],
+    },
+    {
+      name: "ButtonGroupText",
+      about: "Text joined to the buttons, such as a unit or a label.",
+      note: "Use render to make it a label.",
+      inherits: "Takes all div props and render.",
+      props: [],
+    },
+    {
+      name: "ButtonGroupSeparator",
+      about:
+        "A short line between two buttons, in place of their borders. For ghost, filled and split buttons.",
+      inherits: "Takes all Base UI Separator props.",
+      props: [
+        {
+          name: "orientation",
+          type: '"horizontal" | "vertical"',
+          default: '"vertical"',
+          about: "The way the line runs. In a vertical group, set horizontal.",
+        },
+      ],
+    },
+    {
+      name: "buttonGroupVariants",
+      about: "Returns the group’s classes.",
+      props: [],
+    },
+  ],
   select: [
     {
       name: "Select",
@@ -509,6 +734,229 @@ export const props: Record<string, ExportDoc[]> = {
       about:
         "Scrolls down while the mouse is over it. SelectContent already has one.",
       inherits: "Takes all Base UI Select Scroll Down Arrow props.",
+      props: [],
+    },
+  ],
+  popover: [
+    {
+      name: "Popover",
+      about: "Holds the open state.",
+      inherits:
+        "Takes all Base UI Popover Root props, such as open, onOpenChange and modal.",
+      props: [],
+    },
+    {
+      name: "PopoverTrigger",
+      about: "The button that opens the panel. Pass a Button to render.",
+      inherits:
+        "Takes all Base UI Popover Trigger props, such as openOnHover and disabled.",
+      props: [],
+    },
+    {
+      name: "PopoverContent",
+      about: "The panel. Long content scrolls inside it.",
+      note: "For right-to-left, set dir on the page and wrap the app in Base UI’s DirectionProvider.",
+      inherits:
+        "Takes all Base UI Popover Popup props, such as initialFocus and finalFocus.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          default: '"bottom"',
+          about: "Side of the button to open on. It flips if there is no room.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "4",
+          about: "Gap from the button, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"center"',
+          about: "How it lines up with the button.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "0",
+          about: "Moves it along that edge, in pixels.",
+        },
+      ],
+    },
+    {
+      name: "PopoverHeader",
+      about: "Holds the title and description.",
+      inherits: "Takes all div props.",
+      props: [],
+    },
+    {
+      name: "PopoverTitle",
+      about:
+        "Names the panel for screen readers. Without one, give PopoverContent an aria-label.",
+      inherits: "Takes all Base UI Popover Title props.",
+      props: [],
+    },
+    {
+      name: "PopoverDescription",
+      about: "Muted text under the title.",
+      inherits: "Takes all Base UI Popover Description props.",
+      props: [],
+    },
+  ],
+  tooltip: [
+    {
+      name: "TooltipProvider",
+      about: "Optional. Tooltips inside it open at once after the first one.",
+      inherits:
+        "Takes all Base UI Tooltip Provider props, such as delay, which is 600ms.",
+      props: [],
+    },
+    {
+      name: "Tooltip",
+      about: "One tooltip. It does not show on touch screens.",
+      inherits:
+        "Takes all Base UI Tooltip Root props, such as open, onOpenChange and disabled.",
+      props: [],
+    },
+    {
+      name: "TooltipTrigger",
+      about:
+        "What you point at. A button with only an icon still needs an aria-label.",
+      note: "Screen readers don’t read the tooltip, so keep anything important on the page. A disabled button shows none; say why next to it.",
+      inherits: "Takes all Base UI Tooltip Trigger props, such as delay.",
+      props: [],
+    },
+    {
+      name: "TooltipContent",
+      about: "The label. A Kbd inside it takes the label’s colors.",
+      note: "A Kbd only shows a key; listen for it yourself. For right-to-left, set dir on the page and wrap the app in Base UI’s DirectionProvider.",
+      inherits: "Takes all Base UI Tooltip Popup props.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          default: '"top"',
+          about:
+            "Side of the trigger to open on. It flips if there is no room.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "4",
+          about: "Gap from the trigger, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"center"',
+          about: "How it lines up with the trigger.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "0",
+          about: "Moves it along that edge, in pixels.",
+        },
+      ],
+    },
+  ],
+  dialog: [
+    {
+      name: "Dialog",
+      about:
+        "Holds the open state. From the keyboard it opens and closes with no animation.",
+      inherits:
+        "Takes all Base UI Dialog Root props, such as open, onOpenChange, modal and disablePointerDismissal.",
+      props: [],
+    },
+    {
+      name: "DialogTrigger",
+      about: "The button that opens the dialog.",
+      inherits: "Takes all Base UI Dialog Trigger props.",
+      props: [],
+    },
+    {
+      name: "DialogPortal",
+      about:
+        "Moves its children to the end of the page. DialogContent already has one.",
+      inherits: "Takes all Base UI Dialog Portal props.",
+      props: [],
+    },
+    {
+      name: "DialogOverlay",
+      about: "The dimmed page behind. DialogContent already has one.",
+      inherits: "Takes all Base UI Dialog Backdrop props.",
+      props: [],
+    },
+    {
+      name: "DialogContent",
+      about:
+        "The window. It stays above a phone’s keyboard. Long content scrolls, and the header and footer stay put.",
+      note: "Esc is written once, on the corner key. On touch, that key is a close icon, and no field is focused when the dialog opens. Use initialFocus for that. Padding classes work; with p-0, pad the body yourself. For right-to-left, set dir on the page and wrap the app in Base UI’s DirectionProvider.",
+      inherits:
+        "Takes all Base UI Dialog Popup props, such as initialFocus and finalFocus.",
+      props: [
+        {
+          name: "showCloseButton",
+          type: "boolean",
+          default: "true",
+          about: "Shows the Esc key in the corner.",
+        },
+        {
+          name: "closeLabel",
+          type: "string",
+          default: '"Close"',
+          about:
+            "The close button’s name, for other languages. “(Esc)” is added to it.",
+        },
+      ],
+    },
+    {
+      name: "DialogHeader",
+      about:
+        "Holds the title and description. Put it first, so it sits on the frame.",
+      inherits: "Takes all div props.",
+      props: [],
+    },
+    {
+      name: "DialogFooter",
+      about:
+        "The buttons at the end. On a narrow screen they stack. On touch, it hides the Kbd in its buttons.",
+      note: 'Give kbd="↵" only to the button Enter really presses, such as a form’s submit button. Leave it off a delete button.',
+      inherits: "Takes all div props.",
+      props: [
+        {
+          name: "showCloseButton",
+          type: "boolean",
+          default: "false",
+          about: "Adds a close button after your buttons.",
+        },
+        {
+          name: "closeLabel",
+          type: "string",
+          default: '"Close"',
+          about: "The close button’s name, for other languages.",
+        },
+      ],
+    },
+    {
+      name: "DialogTitle",
+      about: "Names the dialog for screen readers. Always add one.",
+      inherits: "Takes all Base UI Dialog Title props.",
+      props: [],
+    },
+    {
+      name: "DialogDescription",
+      about: "Muted text under the title.",
+      inherits: "Takes all Base UI Dialog Description props.",
+      props: [],
+    },
+    {
+      name: "DialogClose",
+      about: "Closes the dialog. Pass a Button to render.",
+      inherits: "Takes all Base UI Dialog Close props.",
       props: [],
     },
   ],
@@ -905,6 +1353,317 @@ export const props: Record<string, ExportDoc[]> = {
           about: "Label of the button that opens a submenu.",
         },
       ],
+    },
+  ],
+  "dropdown-menu": [
+    {
+      name: "DropdownMenu",
+      about: "Holds the open state.",
+      note: "For right-to-left, set dir on the page or around the button. The menu and its arrow keys follow.",
+      inherits:
+        "Takes all Base UI Menu Root props, such as open, onOpenChange, modal and disabled.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuTrigger",
+      about: "The button that opens the menu. Give it a Button with render.",
+      inherits: "Takes all Base UI Menu Trigger props, such as render.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuContent",
+      about: "The menu. It scrolls when it is too tall for the screen.",
+      inherits: "Takes all Base UI Menu Popup props.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          default: '"bottom"',
+          about: "Side of the button to open on.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "4",
+          about: "Gap from the button, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"start"',
+          about: "How the menu lines up with the button.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "0",
+          about: "Moves the menu along that edge, in pixels.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuGroup",
+      about: "Items that belong together.",
+      inherits: "Takes all Base UI Menu Group props.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuLabel",
+      about:
+        "A heading. Inside a group it also names the group. Outside one, screen readers may skip it.",
+      inherits: "Takes all div props.",
+      props: [
+        {
+          name: "inset",
+          type: "boolean",
+          about: "Lines the text up with items that have an icon.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuItem",
+      about: "One action. It closes the menu. Use onClick, not onSelect.",
+      note: "To make it a link, pass an a element to render.",
+      inherits:
+        "Takes all Base UI Menu Item props, such as onClick, disabled, closeOnClick and render.",
+      props: [
+        {
+          name: "inset",
+          type: "boolean",
+          about: "Lines the text up with items that have an icon.",
+        },
+        {
+          name: "variant",
+          type: '"default" | "destructive"',
+          default: '"default"',
+          about: "Red text and icon, for what can’t be undone.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuCheckboxItem",
+      about: "An option to turn on or off. The menu stays open.",
+      inherits:
+        "Takes all Base UI Menu Checkbox Item props, such as checked and onCheckedChange.",
+      props: [
+        {
+          name: "inset",
+          type: "boolean",
+          about: "Lines the text up with items that have an icon.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuRadioGroup",
+      about: "Holds which radio item is picked.",
+      inherits:
+        "Takes all Base UI Menu Radio Group props, such as value and onValueChange.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuRadioItem",
+      about: "One choice of several. The menu stays open.",
+      inherits: "Takes all Base UI Menu Radio Item props, such as value.",
+      props: [
+        {
+          name: "inset",
+          type: "boolean",
+          about: "Lines the text up with items that have an icon.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuSeparator",
+      about: "A line between groups.",
+      inherits: "Takes all Base UI Separator props.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuShortcut",
+      about: "Keycaps at the end of an item. It does not listen for the keys.",
+      inherits: "Takes all KbdGroup props.",
+      props: [
+        {
+          name: "keys",
+          type: "string[]",
+          about: "One keycap each. Without it, the children are one keycap.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuSub",
+      about: "Holds a submenu.",
+      inherits: "Takes all Base UI Menu Submenu Root props.",
+      props: [],
+    },
+    {
+      name: "DropdownMenuSubTrigger",
+      about: "The item that opens a submenu.",
+      inherits: "Takes all Base UI Menu Submenu Trigger props.",
+      props: [
+        {
+          name: "inset",
+          type: "boolean",
+          about: "Lines the text up with items that have an icon.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuSubContent",
+      about: "The submenu. It moves to another side when there is no room.",
+      inherits: "Takes all Base UI Menu Popup props.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          default: '"inline-end"',
+          about: "Side of the item to open on.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "0",
+          about: "Gap from the item, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"start"',
+          about: "How the submenu lines up with the item.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "-5",
+          about: "Moves it along that edge. -5 lines up the first rows.",
+        },
+      ],
+    },
+    {
+      name: "DropdownMenuPortal",
+      about:
+        "Moves its children to the body. DropdownMenuContent already does this.",
+      inherits: "Takes all Base UI Menu Portal props.",
+      props: [],
+    },
+  ],
+  "context-menu": [
+    {
+      name: "ContextMenu",
+      about: "Holds the open state.",
+      inherits:
+        "Takes all Base UI Context Menu Root props, such as onOpenChange and disabled.",
+      props: [],
+    },
+    {
+      name: "ContextMenuTrigger",
+      about:
+        "The area that opens the menu: right click, or press and hold on touch. It can take focus.",
+      note: "Shift+F10 and the Menu key open it on Windows and Linux. Macs have no such key, so offer the same actions somewhere else too.",
+      inherits: "Takes all Base UI Context Menu Trigger props, such as render.",
+      props: [],
+    },
+    {
+      name: "ContextMenuContent",
+      about: "The menu. It opens at the pointer.",
+      inherits: "Takes all DropdownMenuContent props.",
+      props: [
+        {
+          name: "side",
+          type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+          about: "Opens below the pointer unless set.",
+        },
+        {
+          name: "sideOffset",
+          type: "number",
+          default: "side ? 0 : -5",
+          about: "Gap from the pointer, in pixels.",
+        },
+        {
+          name: "align",
+          type: '"start" | "center" | "end"',
+          default: '"start"',
+          about: "How the menu lines up with the pointer.",
+        },
+        {
+          name: "alignOffset",
+          type: "number",
+          default: "side ? 0 : 2",
+          about: "Moves the menu along that edge, in pixels.",
+        },
+      ],
+    },
+    {
+      name: "ContextMenuGroup",
+      about: "The same as DropdownMenuGroup.",
+      inherits: "Takes all DropdownMenuGroup props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuLabel",
+      about: "The same as DropdownMenuLabel.",
+      inherits: "Takes all DropdownMenuLabel props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuItem",
+      about: "The same as DropdownMenuItem.",
+      inherits: "Takes all DropdownMenuItem props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuCheckboxItem",
+      about: "The same as DropdownMenuCheckboxItem.",
+      inherits: "Takes all DropdownMenuCheckboxItem props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuRadioGroup",
+      about: "The same as DropdownMenuRadioGroup.",
+      inherits: "Takes all DropdownMenuRadioGroup props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuRadioItem",
+      about: "The same as DropdownMenuRadioItem.",
+      inherits: "Takes all DropdownMenuRadioItem props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuSeparator",
+      about: "The same as DropdownMenuSeparator.",
+      inherits: "Takes all DropdownMenuSeparator props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuShortcut",
+      about: "The same as DropdownMenuShortcut.",
+      inherits: "Takes all DropdownMenuShortcut props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuSub",
+      about: "The same as DropdownMenuSub.",
+      inherits: "Takes all DropdownMenuSub props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuSubTrigger",
+      about: "The same as DropdownMenuSubTrigger.",
+      inherits: "Takes all DropdownMenuSubTrigger props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuSubContent",
+      about: "The same as DropdownMenuSubContent.",
+      inherits: "Takes all DropdownMenuSubContent props.",
+      props: [],
+    },
+    {
+      name: "ContextMenuPortal",
+      about: "The same as DropdownMenuPortal.",
+      inherits: "Takes all DropdownMenuPortal props.",
+      props: [],
     },
   ],
   "edited-files": [

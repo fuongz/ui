@@ -17,6 +17,20 @@
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2 },
   "css": { "parser": { "tailwindDirectives": true } },
+  // These draw the control, so a label around one labels it.
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["Checkbox", "Input", "RadioGroupItem"]
+          }
+        }
+      }
+    }
+  },
   // Shown to readers, who copy it: no lint directives in it.
   "overrides": [
     {

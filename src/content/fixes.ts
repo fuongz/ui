@@ -15,6 +15,15 @@ export const fixes: Record<string, Fix[]> = {
       file: "row-value.tsx",
     },
   ],
+  dialog: [
+    {
+      id: "header-not-on-the-frame",
+      title: "The header or footer doesn’t sit on the frame",
+      about:
+        "Put `DialogHeader` and `DialogFooter` directly in `DialogContent`, or in a `<form>` that is. The header also has to come first. In a wrapper of your own, the header stays plain, and a padded wrapper pushes the footer out of line.",
+      file: "plain-header.tsx",
+    },
+  ],
   select: [
     {
       id: "trigger-shows-the-value",

@@ -10,12 +10,12 @@ const variants = {
 };
 
 const inButton = [
-  "in-data-[slot=button]:h-5 in-data-[slot=button]:min-w-5 in-data-[slot=button]:rounded-[calc(var(--radius)*0.5)] in-data-[slot=button]:border-0 in-data-[slot=button]:pb-0 in-data-[slot=button]:shadow-none",
-  "in-data-[slot=button]:bg-[oklch(from_var(--face,var(--background))_calc(l_+_clamp(0,(0.44_-_l)*1000,1)*0.16_-_clamp(0,(0.62_-_l)*1000,1)*0.16_+_clamp(0,(0.75_-_l)*1000,1)*0.15_-_0.06)_c_h)]",
-  "in-data-[slot=button]:text-[oklch(from_var(--face,var(--background))_calc(clamp(0,(0.62_-_l)*1000,1)*(0.98_-_clamp(0,(0.44_-_l)*1000,1)*0.03)_+_(1_-_clamp(0,(0.62_-_l)*1000,1))*(0.1_+_clamp(0,(l_-_0.75)*2,0.32)))_calc(c*0.25)_h)]",
-  "in-data-[slot=button]:data-held:pb-0 motion-reduce:in-data-[slot=button]:data-held:pb-0",
-  "in-data-[slot=button]:data-held:bg-[oklch(from_var(--face,var(--background))_calc(l_+_clamp(0,(0.3_-_l)*1000,1)*0.34_-_clamp(0,(0.62_-_l)*1000,1)*0.33_+_clamp(0,(0.75_-_l)*1000,1)*0.32_-_0.15)_c_h)]",
-  "in-data-[slot=button]:data-held:text-[oklch(from_var(--face,var(--background))_calc(clamp(0,(0.62_-_l)*1000,1)*0.99_+_(1_-_clamp(0,(0.62_-_l)*1000,1))*0.1)_calc(c*0.25)_h)]",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:h-5 in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:min-w-5 in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:rounded-[calc(var(--radius)*0.5)] in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:border-0 in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:pb-0 in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:shadow-none",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:bg-[oklch(from_var(--face,var(--background))_calc(l_+_clamp(0,(0.44_-_l)*1000,1)*0.16_-_clamp(0,(0.62_-_l)*1000,1)*0.16_+_clamp(0,(0.75_-_l)*1000,1)*0.15_-_0.06)_c_h)]",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:text-[oklch(from_var(--face,var(--background))_calc(clamp(0,(0.62_-_l)*1000,1)*(0.98_-_clamp(0,(0.44_-_l)*1000,1)*0.03)_+_(1_-_clamp(0,(0.62_-_l)*1000,1))*(0.1_+_clamp(0,(l_-_0.75)*2,0.32)))_calc(c*0.25)_h)]",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:data-held:pb-0 motion-reduce:in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:data-held:pb-0",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:data-held:bg-[oklch(from_var(--face,var(--background))_calc(l_+_clamp(0,(0.3_-_l)*1000,1)*0.34_-_clamp(0,(0.62_-_l)*1000,1)*0.33_+_clamp(0,(0.75_-_l)*1000,1)*0.32_-_0.15)_c_h)]",
+  "in-[:is([data-slot=button],[data-button]:is([data-slot$=-trigger],[data-slot$=-close]))]:data-held:text-[oklch(from_var(--face,var(--background))_calc(clamp(0,(0.62_-_l)*1000,1)*0.99_+_(1_-_clamp(0,(0.62_-_l)*1000,1))*0.1)_calc(c*0.25)_h)]",
 ];
 
 function Kbd({

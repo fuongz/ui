@@ -26,7 +26,7 @@
           "accent-foreground": "oklch(0.205 0 0)",
           "destructive": "oklch(0.55 0.22 27)",
           "border": "oklch(0.922 0 0)",
-          "input": "oklch(0.66 0 0)",
+          "input": "oklch(0.915 0 0)",
           "ring": "oklch(0.556 0 0)",
           "chart-1": "oklch(0.66 0 0)",
           "chart-2": "oklch(0.56 0 0)",
@@ -60,7 +60,7 @@
           "accent-foreground": "oklch(0.985 0 0)",
           "destructive": "oklch(0.704 0.191 22)",
           "border": "oklch(1 0 0 / 12%)",
-          "input": "oklch(1 0 0 / 36%)",
+          "input": "oklch(0.315 0 0)",
           "ring": "oklch(0.62 0 0)",
           "chart-1": "oklch(0.89 0 0)",
           "chart-2": "oklch(0.8 0 0)",
@@ -355,6 +355,255 @@
       "registryDependencies": ["https://ui.phake.app/r/button.json"],
       "files": [
         { "path": "src/registry/ui/select.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text field that stands level with buttons and selects.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/registry/ui/input-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "A field with icons, text, keys or buttons inside it.",
+      "dependencies": ["class-variance-authority", "cn"],
+      "registryDependencies": [
+        "https://ui.phake.app/r/input.json",
+        "https://ui.phake.app/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A box that is a key: it goes down when ticked.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "class-variance-authority",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Round keys, one of which stays chosen.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
+      "files": [
+        {
+          "path": "src/registry/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Buttons, fields and text joined into one row or column.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "cn"],
+      "files": [
+        { "path": "src/registry/ui/button-group.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small panel that opens from a button.",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/registry/ui/popover.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label for a button under the mouse or focus.",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/registry/ui/tooltip.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the page for one task.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "cn"
+      ],
+      "registryDependencies": ["https://ui.phake.app/r/button.json"],
+      "files": [
+        { "path": "src/registry/ui/dialog.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Actions and options that open from a button.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "cn"
+      ],
+      "registryDependencies": ["https://ui.phake.app/r/kbd.json"],
+      "files": [
+        { "path": "src/registry/ui/dropdown-menu.tsx", "type": "registry:ui" }
+      ],
+      "meta": {
+        "credits": [
+          {
+            "name": "shadcn/ui",
+            "url": "https://ui.shadcn.com",
+            "author": "shadcn",
+            "authorUrl": "https://github.com/shadcn",
+            "license": "MIT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "A menu on right click or press and hold.",
+      "dependencies": ["@base-ui/react", "cn"],
+      "registryDependencies": ["https://ui.phake.app/r/dropdown-menu.json"],
+      "files": [
+        { "path": "src/registry/ui/context-menu.tsx", "type": "registry:ui" }
       ],
       "meta": {
         "credits": [

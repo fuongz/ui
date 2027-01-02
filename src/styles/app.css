@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "./theme.generated.css";
 @import "./home-motion.css";
+@import "./home-motion/input.css";
+@import "./home-motion/input-group.css";
+@import "./home-motion/checkbox.css";
+@import "./home-motion/radio-group.css";
+@import "./home-motion/button-group.css";
+@import "./home-motion/popover.css";
+@import "./home-motion/tooltip.css";
+@import "./home-motion/dialog.css";
+@import "./home-motion/dropdown-menu.css";
+@import "./home-motion/context-menu.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Inside a `.group` under a mouse; `row-lit` also while something in the group

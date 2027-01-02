@@ -45,3 +45,18 @@ describe("hit areas under 40px", () => {
     expect(found('const a = "after:inset-x-0 after:-inset-y-3";')).toEqual([]);
   });
 });
+
+describe("InputGroupButton", () => {
+  test("is measured at its own heights", () => {
+    const button = (attributes: string) =>
+      shortHitAreas("a.tsx", `const a = <InputGroupButton ${attributes} />;`)
+        .length;
+    const grown = 'className="after:absolute after:-inset-y-[7px]"';
+    // With no size it may be 20px high: 18 + 14.
+    expect(button(grown)).toBe(1);
+    expect(button(`size="sm" ${grown}`)).toBe(0);
+    expect(button(`size="xs" ${grown}`)).toBe(1);
+    expect(button(`size="icon-sm" ${grown}`)).toBe(0);
+    expect(button("")).toBe(0);
+  });
+});

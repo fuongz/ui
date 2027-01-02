@@ -1,0 +1,31 @@
+/* Popover: the panel shrinks back to its key, the key comes up; pressed again,
+   it opens. */
+[data-act="popover"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--shut-time) var(--shut-round) var(--act-wait);
+  }
+}
+[data-part="popover-panel"] {
+  transform-origin: 2rem top;
+  scale: calc(1 - min(1, var(--act)) * 0.05);
+  opacity: calc(1 - var(--act));
+}
+[data-part="popover-trigger"] {
+  padding-bottom: calc(min(1, var(--act)) * 2px);
+  box-shadow: inset 0 calc(min(1, var(--act)) * -2px) 0 0 var(--key-lip);
+}
+[data-part="popover-panel"],
+[data-part="popover-trigger"] {
+  transition:
+    scale var(--act-slide) var(--act-curve),
+    opacity var(--act-slide) var(--act-curve),
+    padding var(--act-return) var(--act-curve),
+    box-shadow var(--act-return) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}
+[data-part="popover-panel"]:is([dir="rtl"] *) {
+  transform-origin: calc(100% - 2rem) top;
+}

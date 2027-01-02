@@ -18,6 +18,10 @@ describe("ItemShowcase", () => {
       "command-palette",
       "edited-files",
       "select",
+      "button-group",
+      "popover",
+      "tooltip",
+      "dialog",
       "not-made-yet",
     ]) {
       const showcase = show(name);
@@ -49,5 +53,26 @@ describe("words that depend on the registry", () => {
       "/items/phake-theme",
     );
     expect(container.textContent).not.toContain("above");
+  });
+});
+
+describe("the form fields' showcases", () => {
+  test("are hidden and hold nothing to focus", () => {
+    for (const name of ["input", "input-group", "checkbox", "radio-group"]) {
+      const showcase = show(name);
+      expect(showcase.getAttribute("aria-hidden")).toBe("true");
+      expect(showcase.querySelector(focusable)).toBeNull();
+    }
+  });
+});
+
+describe("menu showcases", () => {
+  test("are hidden, with nothing to focus", () => {
+    for (const name of ["dropdown-menu", "context-menu"]) {
+      const showcase = show(name);
+      expect(showcase.getAttribute("aria-hidden")).toBe("true");
+      expect(showcase.querySelector(focusable)).toBeNull();
+      expect(showcase.querySelector(`[data-act="${name}"]`)).not.toBeNull();
+    }
   });
 });

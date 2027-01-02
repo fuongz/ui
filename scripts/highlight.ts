@@ -120,6 +120,8 @@ export async function highlight(
     themes,
     colorReplacements,
     defaultColor: false,
+    // No limit: on a busy machine a line would be left half colored.
+    tokenizeTimeLimit: 0,
     transformers: removed && [
       {
         // Its line break goes inside, or a selection keeps an empty line.

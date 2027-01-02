@@ -6,6 +6,16 @@ import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon";
 import { cn } from "cn";
 import { type ReactNode, useEffect, useState } from "react";
 import { Icon } from "#/components/site/icon";
+import { ButtonGroupPicture } from "#/components/site/pictures/button-group";
+import { CheckboxPicture } from "#/components/site/pictures/checkbox";
+import { ContextMenuPicture } from "#/components/site/pictures/context-menu";
+import { DialogPicture } from "#/components/site/pictures/dialog";
+import { DropdownMenuPicture } from "#/components/site/pictures/dropdown-menu";
+import { InputPicture } from "#/components/site/pictures/input";
+import { InputGroupPicture } from "#/components/site/pictures/input-group";
+import { PopoverPicture } from "#/components/site/pictures/popover";
+import { RadioGroupPicture } from "#/components/site/pictures/radio-group";
+import { TooltipPicture } from "#/components/site/pictures/tooltip";
 import { t } from "#/content/en";
 import { setMode, useMode } from "#/lib/theme";
 import { Button, buttonVariants } from "#/registry/ui/button";
@@ -430,6 +440,16 @@ const SHOWCASES: Record<string, { content: ReactNode; hidden?: boolean }> = {
   "edited-files": { content: <Edited />, hidden: true },
   "command-palette": { content: <Palette />, hidden: true },
   select: { content: <Choices />, hidden: true },
+  input: { content: <InputPicture />, hidden: true },
+  "input-group": { content: <InputGroupPicture />, hidden: true },
+  checkbox: { content: <CheckboxPicture />, hidden: true },
+  "radio-group": { content: <RadioGroupPicture />, hidden: true },
+  "button-group": { content: <ButtonGroupPicture />, hidden: true },
+  popover: { content: <PopoverPicture />, hidden: true },
+  tooltip: { content: <TooltipPicture />, hidden: true },
+  dialog: { content: <DialogPicture />, hidden: true },
+  "dropdown-menu": { content: <DropdownMenuPicture />, hidden: true },
+  "context-menu": { content: <ContextMenuPicture />, hidden: true },
 };
 
 // The radius is the card's, less its border and the margin here.

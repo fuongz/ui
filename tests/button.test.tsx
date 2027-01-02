@@ -38,7 +38,12 @@ describe("Button", () => {
 
   test("adds nothing without processing or kbd", () => {
     render(<Button>Save</Button>);
-    expect(attributes(button())).toEqual(["data-slot", "tabindex", "type"]);
+    expect(attributes(button())).toEqual([
+      "data-button",
+      "data-slot",
+      "tabindex",
+      "type",
+    ]);
     expect(button().childNodes).toHaveLength(1);
   });
 

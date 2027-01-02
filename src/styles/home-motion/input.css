@@ -1,0 +1,21 @@
+/* Input: letters arrive one by one, stay, and leave from the end. */
+[data-act="input"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 1200ms linear(0, 1000 45% 65%, 1) var(--act-wait);
+  }
+}
+[data-part="input-letter"] {
+  opacity: clamp(0, (var(--act) - var(--input-at)) * 100 + 1, 1);
+}
+[data-part="input-placeholder"] {
+  opacity: calc(1 - clamp(0, var(--act) * 100 - 0.5, 1));
+}
+/* Dropped, they ease home; while it runs they follow it as it is. */
+[data-part="input-letter"],
+[data-part="input-placeholder"] {
+  transition: opacity var(--act-return) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}

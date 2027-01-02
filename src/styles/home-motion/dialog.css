@@ -1,0 +1,23 @@
+/* Dialog: Esc goes down, the dialog leaves, and comes back. */
+[data-showcase="dialog"] [data-beat="1"] {
+  --at: 0ms;
+  --beat: 250ms;
+  --pulse: var(--pulse-250);
+}
+[data-act="dialog"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--shut-time) var(--shut-round)
+      calc(var(--act-wait) + 150ms);
+  }
+}
+[data-part="dialog-panel"] {
+  scale: calc(1 - min(1, var(--act)) * 0.05);
+  opacity: calc(1 - var(--act));
+  transition:
+    scale var(--act-slide) var(--act-curve),
+    opacity var(--act-slide) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}

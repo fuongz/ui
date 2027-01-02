@@ -44,6 +44,7 @@ Import with `@/registry/…`.
 | Radius | From `--radius`: key 0.6, small part 0.8, control 1, popup 1.2, outer shell 1.6. Inner = outer − padding − border |
 | Shadow | Dialog `shadow-xl`, small floating parts `shadow-sm dark:shadow-none`. None under buttons and keys |
 | Color | Tokens only. Highlight `bg-foreground/8`, with a second cue that is not color |
+| Field edge | `border-input`, the same light edge as Select and the outline Button, on fields, unticked checkboxes and radios. The owner chose it knowing it is below 3:1. `contrast-more:` raises `--input` past 3:1; `--input` is the one token to change |
 | Icons | Hugeicons, `strokeWidth={2}`. `size-4` in a row; 12, 14 or 16px by button size. No hand-drawn SVG |
 | Keys | `Kbd` and `KbdGroup`, one keycap per key |
 | Press | `active:translate-y-px`, no scale |
@@ -53,7 +54,8 @@ Import with `@/registry/…`.
 
 These differ on purpose:
 
-- **Padding:** 4px in a small popup or a frame, 8px in a dialog.
+- **Padding:** 4px in a small popup or a frame, 8px in a dialog that holds a
+  list. A dialog that holds a form: 20px (16px narrow), one left edge for text and fields.
 - **Row height:** 32px in a popup, 36px in a dense list, 44px when the row is a
   heading that opens.
 - **Row inset:** 8px in a popup, 10px in a dialog, 12px in a frame. Row text

@@ -14,12 +14,21 @@ const HEIGHTS: Record<string, number> = {
   "icon-xs": 28,
   "icon-sm": 32,
   "icon-lg": 40,
+  // InputGroupButton, whose sizes are not Button's. With none given it follows
+  // its group, down to 20px.
+  "input-group-default": 20,
+  "input-group-xs": 24,
+  "input-group-sm": 28,
+  "input-group-icon": 20,
+  "input-group-icon-xs": 24,
+  "input-group-icon-sm": 28,
 };
 // Components drawn as a Button, with the size each has when none is given.
 const BUTTONS: Record<string, string> = {
   Button: "default",
   SelectTrigger: "default",
   ThemeToggle: "icon",
+  InputGroupButton: "default",
 };
 
 const toPx = (value: string) => {
@@ -129,6 +138,8 @@ export function shortHitAreas(file: string, code: string) {
           size = given?.type === "Literal" ? String(given.value) : undefined;
         }
       }
+      if (n.name.name === "InputGroupButton" && size !== undefined)
+        size = `input-group-${size}`;
       buttons.push({ start: n.start, size, from, to });
     },
   }).visit(program);
@@ -158,7 +169,7 @@ export function shortHitAreas(file: string, code: string) {
         {
           ...classes,
           h: classes.h ?? height,
-          w: classes.w ?? (size?.startsWith("icon") ? height : undefined),
+          w: classes.w ?? (size?.includes("icon") ? height : undefined),
         },
         1,
       ),

@@ -1,0 +1,23 @@
+/* Tooltip: the label pops up over its key, stays, and goes. */
+[data-act="tooltip"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act var(--slide-time) var(--slide-round) var(--act-wait);
+  }
+}
+[data-part="tooltip-label"] {
+  transform-origin: bottom;
+  scale: calc(0.97 + min(1, var(--act)) * 0.03);
+  opacity: var(--act);
+  transition:
+    scale var(--act-return) var(--act-curve),
+    opacity var(--act-return) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce),
+    not all and (hover: hover) and (pointer: fine) {
+    scale: 1;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,31 @@
+/* Radio group: the second row goes down and takes the dot, and gives it back.
+   `--act` at .5 is pressed, at 1 chosen. */
+[data-act="radio-group"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 900ms linear(0, 500 0% 14%, 1000 14% 86%, 500 86% 99%, 1)
+      var(--act-wait);
+  }
+}
+[data-part="radio-group-rest-1"] {
+  opacity: calc(1 - clamp(0, var(--act) * 4 - 3, 1));
+}
+[data-part="radio-group-turn-1"] {
+  opacity: clamp(0, var(--act) * 4 - 3, 1);
+}
+[data-part="radio-group-rest-2"] {
+  --radio-group-down: clamp(0, var(--act) * 4 - 1, 1);
+  opacity: calc(1 - clamp(0, var(--act) * 4 - 3, 1));
+}
+[data-part="radio-group-turn-2"] {
+  opacity: clamp(0, var(--act) * 4 - 3, 1);
+}
+[data-part^="radio-group-"] {
+  transition:
+    opacity var(--act-return) var(--act-curve),
+    translate var(--act-return) var(--act-curve),
+    box-shadow var(--act-return) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}

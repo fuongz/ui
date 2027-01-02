@@ -1,0 +1,48 @@
+/* Context menu: the menu grows from a point in the area, its red row lights up,
+   and it goes. 1 is the menu open, 2 the row lit. */
+[data-act="context-menu"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 1100ms
+      linear(
+        0,
+        398 4%,
+        682 8%,
+        949 15%,
+        1000 22% 45%,
+        2000 45% 74%,
+        1000 74%,
+        600 78%,
+        160 85%,
+        1 93%,
+        1
+      )
+      var(--act-wait);
+  }
+}
+[data-part="context-menu-popup"] {
+  --open: clamp(0, var(--act), 1);
+  transform-origin: top left;
+  opacity: var(--open);
+  scale: calc(0.95 + var(--open) * 0.05);
+  @media (prefers-reduced-motion: reduce),
+    not all and (hover: hover) and (pointer: fine) {
+    opacity: 1;
+    scale: 1;
+  }
+}
+[data-part="context-menu-highlight"] {
+  opacity: clamp(0, var(--act) - 1, 1);
+}
+[data-part="context-menu-popup"],
+[data-part="context-menu-highlight"] {
+  transition:
+    opacity var(--act-slide) var(--act-curve),
+    scale var(--act-slide) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}
+[dir="rtl"] [data-part="context-menu-popup"] {
+  transform-origin: top right;
+}

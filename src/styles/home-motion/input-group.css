@@ -1,0 +1,32 @@
+/* Input group: ⌘, then K, then the ring while the field has the focus. */
+[data-showcase="input-group"] {
+  [data-beat="1"] {
+    --at: 0ms;
+    --beat: 400ms;
+    --pulse: var(--pulse-400);
+  }
+  [data-beat="2"] {
+    --at: 100ms;
+    --beat: 300ms;
+    --pulse: var(--pulse-300);
+  }
+}
+[data-part="input-group-field"] {
+  outline: 2px solid
+    color-mix(
+      in oklab,
+      var(--focus) calc(min(1, var(--act)) * 100%),
+      transparent
+    );
+  outline-offset: 2px;
+  transition: outline-color var(--act-return) var(--act-curve);
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 500ms var(--pulse-500) calc(var(--act-wait) + 300ms);
+  }
+}
+@media (forced-colors: active) {
+  [data-part="input-group-field"] {
+    outline-width: calc(min(1, var(--act)) * 2px);
+  }
+}

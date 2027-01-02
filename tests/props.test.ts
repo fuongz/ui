@@ -66,7 +66,8 @@ function read(file: string, code: string) {
   };
 
   const cva = (name: string) => {
-    const options = consts.get(name)?.arguments[1] as Node;
+    const options = consts.get(name)?.arguments[1] as Node | undefined;
+    if (!options) return [];
     const entry = (key: string) =>
       options.properties.find((p: Node) => p.key.name === key).value;
     const defaults = new Map<string, string>(
@@ -175,6 +176,11 @@ function problems(docs: ExportDoc[], file: string, code: string) {
   return out;
 }
 
+// Files an item ships beside its first, with nothing for its docs to list.
+const INTERNAL: Record<string, string[]> = {
+  input: ["src/registry/ui/input-picker.tsx"],
+};
+
 const items = registry.items.filter((item) => "files" in item && item.files);
 const source = async (name: string) => {
   const path = items.find((item) => item.name === name)?.files?.[0]?.path;
@@ -191,7 +197,9 @@ describe("Props docs", () => {
 
   for (const { name, files } of items) {
     test(`${name} matches its code`, async () => {
-      expect(files?.length).toBe(1);
+      expect(files?.slice(1).map((file) => file.path)).toEqual(
+        INTERNAL[name] ?? [],
+      );
       expect(problems(props[name] ?? [], ...(await source(name)))).toEqual([]);
     });
   }

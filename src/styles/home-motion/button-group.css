@@ -1,0 +1,16 @@
+/* Button group: left to right, one key at a time. */
+[data-showcase="button-group"] {
+  [data-beat] {
+    --beat: 250ms;
+    --pulse: var(--pulse-250);
+  }
+  [data-beat="1"] {
+    --at: 0ms;
+  }
+  [data-beat="2"] {
+    --at: 275ms;
+  }
+  [data-beat="3"] {
+    --at: 550ms;
+  }
+}

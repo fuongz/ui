@@ -1,0 +1,41 @@
+/* Dropdown menu: the highlight steps down to the last row, its submenu opens
+   beside it and closes, and the highlight goes back to the top. 1 and 2 are the
+   rows below the first, 3 is the submenu open. */
+[data-act="dropdown-menu"] {
+  @variant card-act {
+    --act: 0.001;
+    transition: --act 1200ms
+      linear(
+        0,
+        0 0% 10%,
+        1000 10% 24%,
+        2000 24% 36%,
+        2600 42%,
+        2900 47%,
+        3000 53% 70%,
+        2400 76%,
+        2000 82% 88%,
+        1 88%,
+        1
+      )
+      var(--act-wait);
+  }
+}
+[data-part="dropdown-menu-highlight"] {
+  translate: 0 calc(min(2, var(--act)) * 2rem);
+}
+[data-part="dropdown-menu-sub"] {
+  --open: clamp(0, var(--act) - 2, 1);
+  transform-origin: top left;
+  opacity: var(--open);
+  scale: calc(0.95 + var(--open) * 0.05);
+  transition:
+    opacity var(--act-slide) var(--act-curve),
+    scale var(--act-slide) var(--act-curve);
+  @variant card-act {
+    transition: none;
+  }
+}
+[dir="rtl"] [data-part="dropdown-menu-sub"] {
+  transform-origin: top right;
+}
